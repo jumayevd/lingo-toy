@@ -93,7 +93,7 @@ const NON_SPEECH = /^(null|undefined|<[^>]*>|\[[^\]]*\]|\([^)]*\))$/i;
 
 const LABELS = {
   connecting: "Ulanmoqda…",
-  listening: "Gapiring, eshityapman",
+  listening: "Sizning navbatingiz — gapiring",
   thinking: "O'ylayapman…",
   speaking: "Lingo gapiryapti",
   muted: "Mikrofon o'chiq",
@@ -204,16 +204,33 @@ function setState(name, label = LABELS[name] ?? name) {
   els.status.textContent = label;
 }
 
-// Hands-free: derive what Lingo is doing from the audio and the session.
+// Hands-free: derive what Lingo is doing from the audio and the session. When Lingo has
+// finished its turn, the learner hears a soft cue and sees that it's their turn: the microphone
+// is already listening, nothing to tap.
+let lastState = "";
 function refreshState() {
   if (engineMode !== "live" || els.lesson.hidden) return;
-  const micOn = live.micWanted && mic && !song.active;
-  els.micBtn.dataset.on = Boolean(micOn);
-  if (player.isPlaying()) setState("speaking");
-  else if (!live.session) setState(live.connecting ? "connecting" : "muted", live.connecting ? LABELS.connecting : LABELS.muted);
-  else if (live.awaitingReply) setState("thinking");
-  else if (micOn) setState("listening");
-  else setState("muted");
+  const micOn = Boolean(live.micWanted && mic && !song.active);
+  els.micBtn.dataset.on = micOn;
+  let next;
+  if (player.isPlaying() || live.turnOpen) next = "speaking";
+  else if (!live.session) next = live.connecting ? "connecting" : "muted";
+  else if (live.awaitingReply) next = "thinking";
+  else if (micOn) next = "listening";
+  else next = "muted";
+  if (next === "listening" && lastState === "speaking" && !song.active) yourTurn();
+  lastState = next;
+  setState(next);
+}
+
+function yourTurn() {
+  els.talk.classList.remove("your-turn");
+  void els.talk.offsetWidth;
+  els.talk.classList.add("your-turn");
+  if (!els.soundFx.checked) return;
+  const t = ctx().currentTime + 0.05;
+  tone(784, t, 0.18, 0.05); // G5
+  tone(1047, t + 0.12, 0.3, 0.05); // C6: a soft "your turn" ding
 }
 
 // ---------------------------------------------------------------------------------------
@@ -1298,27 +1315,61 @@ async function runTool(name, args) {
 }
 
 // ---------------------------------------------------------------------------------------
-// Sing-along: the song's notes played by music.js, lyrics lit up syllable by syllable
+// Sing-along in two parts, one tap: Lingo sings the song first (its voice from
+// scripts/make_vocals.py, on the beat with the band), then it's the learner's turn with the
+// music only. The lyrics light up syllable by syllable both times.
+
+const PHASES = {
+  lingo: { banner: "🎤 Lingo kuylaydi — tinglang!", label: "Lingo kuylayapti", guide: 0.3 },
+  you: { banner: "👉 Endi sizning navbatingiz!", label: "Siz kuylaysiz 🎤", guide: 1 },
+};
+const BANNER_MS = 1600;
+
+const vocals = new Map(); // unit id -> Promise<AudioBuffer | null>
+let vocalsAvailable = new Set();
+
+function loadVocal(unitId) {
+  if (!vocalsAvailable.has(unitId)) return Promise.resolve(null);
+  if (!vocals.has(unitId)) {
+    vocals.set(unitId, fetch(`songs/${unitId}-vocal.mp3`)
+      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.statusText))))
+      .then((data) => ctx().decodeAudioData(data))
+      .catch(() => null));
+  }
+  return vocals.get(unitId);
+}
 
 const song = {
   active: false,
   unit: null,
   run: null,
-  resolve: null,
+  phase: null,
+  resolve: null, // resolves the whole sing-along
+  phaseDone: null, // resolves the current phase
   auto: false,
   timer: 0,
   line: -1,
+  stopped: false,
 
   stop(result = { finished: false, stopped_by_learner: true }) {
     if (!this.active) return;
+    this.stopped = true;
+    this.endPhase();
     this.finish(result);
   },
 
-  finish(result) {
+  endPhase() {
     clearInterval(this.timer);
     this.run?.stop();
     this.run = null;
+    const done = this.phaseDone;
+    this.phaseDone = null;
+    done?.();
+  },
+
+  finish(result) {
     this.active = false;
+    els.songDlg.dataset.phase = "";
     const resolve = this.resolve;
     this.resolve = null;
     if (result.finished && !this.auto) {
@@ -1332,24 +1383,52 @@ const song = {
   },
 };
 
-function singAlong(unit, { auto = false } = {}) {
+async function singAlong(unit, { auto = false } = {}) {
   song.stop();
   ctx();
   interrupt(); // Lingo stops talking; the music takes over
-  song.unit = unit;
-  song.auto = auto;
-  song.active = true;
-  song.line = -1;
+  Object.assign(song, { unit, auto, active: true, stopped: false, line: -1 });
   els.songTitle.textContent = `🎵 ${unit.song.title}`;
   els.songAgain.hidden = true;
   els.kLine.replaceChildren();
   els.kUz.textContent = "";
-  els.kNext.textContent = unit.song.lines[0]?.en ?? "";
+  els.kNext.textContent = "";
+  els.songBar.style.width = "0";
   if (!els.songDlg.open) els.songDlg.showModal();
   refreshState();
-  return new Promise((resolve) => {
-    song.resolve = resolve;
-    song.run = scheduleSong(ctx(), unit.song);
+  const result = new Promise((resolve) => { song.resolve = resolve; });
+
+  const vocal = await loadVocal(unit.id);
+  const phases = vocal ? ["lingo", "you"] : ["you"];
+  for (const phase of phases) {
+    if (song.stopped) break;
+    await playPhase(unit, phase, phase === "lingo" ? vocal : null);
+  }
+  if (!song.stopped) {
+    if (lesson.unit?.id === unit.id) progress.practisedSong(unit.id);
+    song.finish({ finished: true, lingo_sang_first: Boolean(vocal) });
+  }
+  return result;
+}
+
+async function playPhase(unit, phase, vocal) {
+  const p = PHASES[phase];
+  song.phase = phase;
+  song.line = -1;
+  els.songDlg.dataset.phase = phase;
+  // The banner tells the child whose turn it is, before the music starts.
+  els.kCount.textContent = p.banner;
+  els.kCount.dataset.kind = "banner";
+  els.kCount.hidden = false;
+  els.kLine.replaceChildren();
+  els.kUz.textContent = p.label;
+  els.kNext.textContent = unit.song.lines[0]?.en ?? "";
+  await new Promise((r) => setTimeout(r, BANNER_MS));
+  if (song.stopped) return;
+  els.kCount.dataset.kind = "count";
+  await new Promise((resolve) => {
+    song.phaseDone = resolve;
+    song.run = scheduleSong(ctx(), unit.song, { guide: p.guide, vocal });
     els.songDlg.style.setProperty("--spb", `${song.run.spb}s`);
     // A timer rather than animation frames: lyrics keep pace even if frames are throttled.
     song.timer = setInterval(drawKaraoke, 40);
@@ -1376,8 +1455,8 @@ function drawKaraoke() {
 
   // Count-in: 4, 3, 2, 1 (or 3, 2, 1)
   if (now < run.start) {
-    const left = Math.max(1, Math.ceil((run.start - now) / run.spb));
-    if (els.kCount.textContent !== String(left)) {
+    const left = String(Math.max(1, Math.ceil((run.start - now) / run.spb)));
+    if (els.kCount.textContent !== left) {
       els.kCount.textContent = left;
       els.kCount.hidden = false;
       els.kCount.style.animation = "none";
@@ -1387,6 +1466,10 @@ function drawKaraoke() {
   } else {
     els.kCount.hidden = true;
   }
+
+  // Lingo's mouth follows its singing voice.
+  const level = run.vocalLevel();
+  els.songDlg.style.setProperty("--mouth", Math.min(1, level * 6).toFixed(3));
 
   const events = run.timeline;
   let current = -1;
@@ -1407,11 +1490,7 @@ function drawKaraoke() {
   }
   const total = run.end - run.start;
   els.songBar.style.width = `${Math.max(0, Math.min(1, (now - run.start) / total)) * 100}%`;
-
-  if (now >= run.end) {
-    if (song.unit && lesson.unit?.id === song.unit.id) progress.practisedSong(song.unit.id);
-    song.finish({ finished: true });
-  }
+  if (now >= run.end) song.endPhase();
 }
 
 els.songStop.addEventListener("click", () => {
@@ -1424,7 +1503,6 @@ els.songDlg.addEventListener("cancel", (e) => {
   els.songDlg.close();
 });
 els.songAgain.addEventListener("click", () => song.unit && singAlong(song.unit));
-
 // ---------------------------------------------------------------------------------------
 // Celebrations
 
@@ -1628,6 +1706,7 @@ async function init() {
     const cfg = await res.json();
     curriculum = await cur.json();
     songsAvailable = new Set(cfg.songs ?? []);
+    vocalsAvailable = new Set(cfg.vocals ?? []);
     els.name.textContent = cfg.toy_name;
     document.title = cfg.toy_name;
     engineMode = cfg.engine === "live" ? "live" : "pipeline";

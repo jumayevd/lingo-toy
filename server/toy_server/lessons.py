@@ -60,6 +60,11 @@ def available_songs() -> list[str]:
     return [u["id"] for u in load_curriculum()["units"] if has_song(u["id"])]
 
 
+def available_vocals() -> list[str]:
+    """Songs with Lingo's sung vocal (scripts/make_vocals.py), so Lingo can sing first."""
+    return [u["id"] for u in load_curriculum()["units"] if (SONGS_DIR / f"{u['id']}-vocal.mp3").is_file()]
+
+
 def curriculum_words() -> dict[str, dict]:
     """English word (lowercase) -> word entry, across all units."""
     return {w["en"].lower(): w for u in load_curriculum()["units"] for w in u["words"]}
@@ -155,9 +160,10 @@ def lesson_instructions(unit: dict, known: list[str], screen: bool = True) -> st
     if has_song(unit["id"], screen):
         lines += [
             f'- This unit has a song, "{unit["song"]["title"]}". After the last word and the quick quiz, say one '
-            'short excited line like "Keling, birga kuylaymiz!", then call play_song. The device plays the song '
-            "with music; never sing it yourself. When play_song returns, react like a friend who just sang along "
-            "(one or two sentences) and continue.",
+            'short excited line like "Keling, qo\'shiq aytamiz! Avval men kuylayman, keyin siz!", then call '
+            "play_song. The device plays the song with music: first you (Lingo) sing it, then the learner sings it; "
+            "never sing it yourself in your own voice. When play_song returns, react like a friend who just heard "
+            "them sing (one or two sentences) and continue.",
             "- If the learner asks for the song at any time, call play_song.",
         ]
     lines.append(
@@ -207,9 +213,10 @@ def song_instructions(unit: dict, screen: bool = True) -> str:
     if screen:
         lines.append("- Right before you teach a line, call show_line with its number so the learner can read it.")
     lines += [
-        '- To play the whole song, say one short excited line like "Endi musiqa bilan kuylaymiz!", then call '
-        "play_song. The device plays it with music and shows the words; never sing it yourself. "
-        "When play_song returns, react warmly and offer to sing it again.",
+        '- To play the whole song, say one short excited line like "Endi musiqa bilan! Avval men, keyin siz!", '
+        "then call play_song. The device plays it with music and shows the words: first you (Lingo) sing it, then "
+        "the learner sings it. Never sing it yourself in your own voice. When play_song returns, react warmly and "
+        "offer to sing it again.",
         "- After the learner has sung along once, call practice_complete.",
     ]
     return "\n".join(lines)

@@ -119,6 +119,7 @@ async def web_config(settings: Settings = Depends(get_settings)) -> dict:
         "access_code_required": bool(settings.app_access_code),
         "engine": settings.web_engine,
         "songs": lessons.available_songs(),
+        "vocals": lessons.available_vocals(),
     }
 
 

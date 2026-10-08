@@ -58,10 +58,13 @@ function envelope(ctx, t, attack, hold, release, peak) {
 }
 
 /**
- * Schedule a song. Returns { countInAt, start, end, timeline, lines, stop() }.
+ * Schedule a song. Returns { countInAt, start, end, spb, timeline, vocalLevel(), stop() }.
  * timeline: [{ t, end, line, syllable }] in AudioContext time.
+ *
+ * vocal: an AudioBuffer of Lingo singing (scripts/make_vocals.py), aligned so its time 0 is the
+ *        first note. While Lingo sings, the guide melody is kept quiet underneath.
  */
-export function scheduleSong(ctx, song, { volume = 0.72, guide = true } = {}) {
+export function scheduleSong(ctx, song, { volume = 0.72, guide = 1, vocal = null } = {}) {
   const spb = 60 / (song.bpm || 100);
   const barBeats = song.beats_per_bar || 4;
   const master = ctx.createGain();
@@ -72,6 +75,9 @@ export function scheduleSong(ctx, song, { volume = 0.72, guide = true } = {}) {
   master.connect(comp).connect(ctx.destination);
   const nodes = [];
   const keep = (n) => { nodes.push(n); return n; };
+  const guideBus = ctx.createGain();
+  guideBus.gain.value = guide;
+  guideBus.connect(master);
 
   const countInAt = ctx.currentTime + 0.25;
   const start = countInAt + barBeats * spb;
@@ -114,7 +120,7 @@ export function scheduleSong(ctx, song, { volume = 0.72, guide = true } = {}) {
     }
     o1.connect(filter);
     o2.connect(o2g).connect(filter);
-    filter.connect(g).connect(master);
+    filter.connect(g).connect(guideBus);
     [o1, o2].forEach((o) => { o.start(t); o.stop(t + dur + 0.45); });
   };
 
@@ -178,7 +184,22 @@ export function scheduleSong(ctx, song, { volume = 0.72, guide = true } = {}) {
   // --- arrangement ------------------------------------------------------------------
   for (let i = 0; i < barBeats; i++) click(countInAt + i * spb, i === 0);
 
-  if (guide) timeline.forEach((e) => lead(e.t, e.midi, e.end - e.t));
+  if (guide > 0) timeline.forEach((e) => lead(e.t, e.midi, e.end - e.t));
+
+  // Lingo's voice, on the beat grid, with a meter so the character's mouth can follow it.
+  let vocalMeter = null;
+  if (vocal) {
+    const src = keep(ctx.createBufferSource());
+    src.buffer = vocal;
+    const g = ctx.createGain();
+    g.gain.value = 1.15;
+    vocalMeter = ctx.createAnalyser();
+    vocalMeter.fftSize = 512;
+    src.connect(g);
+    g.connect(master);
+    g.connect(vocalMeter);
+    src.start(start);
+  }
 
   for (let b = 0; b < totalBeats; b += barBeats) {
     const barEvents = timeline.filter((e) => e.beat >= b && e.beat < b + barBeats);
@@ -211,6 +232,14 @@ export function scheduleSong(ctx, song, { volume = 0.72, guide = true } = {}) {
     spb,
     barBeats,
     timeline,
+    vocalLevel() {
+      if (!vocalMeter) return 0;
+      const data = new Float32Array(vocalMeter.fftSize);
+      vocalMeter.getFloatTimeDomainData(data);
+      let sum = 0;
+      for (const v of data) sum += v * v;
+      return Math.sqrt(sum / data.length);
+    },
     stop() {
       const now = ctx.currentTime;
       master.gain.cancelScheduledValues(now);

@@ -130,3 +130,15 @@ def test_web_sessions_are_hands_free_and_toy_is_push_to_talk():
     assert "start_next_unit" in json.dumps(web_cfg["tools"])
     toy_cfg = build_live_config("p", "Kore")
     assert toy_cfg["realtime_input_config"]["automatic_activity_detection"]["disabled"] is True
+
+
+def test_config_lists_songs_with_lingo_vocal():
+    vocals = lessons.available_vocals()
+    assert set(vocals) <= set(lessons.available_songs())
+    for unit_id in vocals:
+        assert (lessons.SONGS_DIR / f"{unit_id}-vocal.mp3").stat().st_size > 10_000
+    main.app.dependency_overrides[get_settings] = lambda: Settings()
+    try:
+        assert TestClient(main.app).get("/api/config").json()["vocals"] == vocals
+    finally:
+        main.app.dependency_overrides.clear()

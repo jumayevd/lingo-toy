@@ -147,9 +147,14 @@ The home screen groups activities into categories: 📚 **Lug'at** (vocabulary u
 - **The toy** (`ENGINE=live`) runs the same units by voice (`server/toy_server/toy_lessons.py`): when it connects, Lingo greets the child and starts the next unfinished unit, stars are saved per device in `data/progress/`, songs stream through the toy's speaker, and the child can ask for another topic (`switch_unit`). Turn off with `TOY_LESSONS=false` or `TOY_AUTOSTART=false`.
 - **Web sing-alongs** are played by `web/music.js` from each song's notes in `curriculum.json` (public-domain melodies; every syllable has a note): a synthesized guide melody, chords, bass and drums, with the lyrics lit up syllable by syllable in time. Edit a song by changing its `notes` (`[syllable, "C4", beats]`); the tests check that syllables spell the line and fill whole bars.
 - **Web lessons are hands-free**: the microphone opens with the activity and Gemini detects when the learner has finished speaking; the learner can interrupt Lingo at any time. Tap Lingo or the microphone pill to mute.
-- `web/songs/*.mp3` — sung versions for the toy (it has no screen for the karaoke), made with Gemini text-to-speech. Regenerate after editing lyrics (needs `GEMINI_API_KEY` and PyAV):
+- **Songs come in two parts, one tap:** Lingo sings the song first (its voice on the beat with the band), then a "your turn" banner and the band again for the learner to sing.
+- `web/songs/<unit>-vocal.mp3` — Lingo's singing voice, made by `scripts/make_vocals.py`: each word is spoken by Kokoro, then the WORLD vocoder re-pitches it to its note and stretches it to the note's length (measured within 50 cents on 98% of notes). Needs `requirements-local.txt` plus `pip install pyworld`:
   ```bash
-  .venv\Scripts\python scripts\make_songs.py --force fruits
+  .venv\Scripts\python scripts\make_vocals.py colours
+  ```
+- `web/songs/<unit>.mp3` — the toy's songs (no screen): both parts rendered offline from the same notes by `scripts/render_toy_songs.py`, after the vocals:
+  ```bash
+  .venv\Scripts\python scripts\render_toy_songs.py
   ```
 - Stars, finished units and the daily streak are stored in the browser (localStorage); Settings → "Natijalarni o'chirish" resets them.
 
