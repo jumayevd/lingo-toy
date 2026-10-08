@@ -1,0 +1,13 @@
+# Keep the deployment to the web app and server code
+.venv/
+.env
+firmware/
+clients/
+samples/
+models/
+server/tests/
+.vercel/access-code.txt
+server/requirements*.txt
+**/__pycache__/
+*.wav
+*.pcm

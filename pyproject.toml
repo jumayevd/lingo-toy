@@ -1,0 +1,14 @@
+# Runtime dependencies for the Vercel deployment (web UI + /api, cloud providers only;
+# google-genai mints Gemini Live tokens for the browser).
+# Local development installs server/requirements.txt instead.
+[project]
+name = "toy-voice"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "google-genai>=2.25",
+    "httpx>=0.27",
+    "numpy>=1.26",
+    "pydantic-settings>=2.4",
+]

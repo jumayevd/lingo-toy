@@ -1,0 +1,1869 @@
+{
+  "version": 1,
+  "conversations": [
+    {
+      "id": "free",
+      "title": "Erkin suhbat",
+      "emoji": "💬",
+      "description": "Istalgan mavzuda gaplashamiz",
+      "goal": null
+    },
+    {
+      "id": "introductions",
+      "title": "Tanishuv",
+      "emoji": "🤝",
+      "description": "O'zingizni tanishtirishni mashq qiling",
+      "goal": "Role-play meeting a new friend. You are a friendly child called Sam from London. Practise: \"Hello!\", \"What is your name?\", \"My name is ...\", \"How old are you?\", \"I am ... years old\", \"Nice to meet you!\", \"Goodbye!\"."
+    },
+    {
+      "id": "market",
+      "title": "Bozorda",
+      "emoji": "🛒",
+      "description": "Bozorda meva sotib olamiz",
+      "goal": "Role-play buying fruit at a market. You are the seller, the learner is the buyer. Practise: \"Hello!\", \"I want ... , please.\", \"How much is it?\", numbers from one to ten, fruit names, \"Here you are.\", \"Thank you!\", \"Goodbye!\"."
+    }
+  ],
+  "units": [
+    {
+      "id": "greetings",
+      "title": "Salomlashish",
+      "emoji": "👋",
+      "words": [
+        {
+          "en": "hello",
+          "uz": "salom",
+          "emoji": "👋"
+        },
+        {
+          "en": "goodbye",
+          "uz": "xayr",
+          "emoji": "🚶"
+        },
+        {
+          "en": "thank you",
+          "uz": "rahmat",
+          "emoji": "🙏"
+        },
+        {
+          "en": "please",
+          "uz": "iltimos",
+          "emoji": "🥺"
+        },
+        {
+          "en": "yes",
+          "uz": "ha",
+          "emoji": "✅"
+        },
+        {
+          "en": "no",
+          "uz": "yo'q",
+          "emoji": "❌"
+        }
+      ],
+      "song": {
+        "title": "Hello, hello!",
+        "melody": "Frère Jacques",
+        "lines": [
+          {
+            "en": "Hello, hello! Hello, hello!",
+            "uz": "Salom, salom! Salom, salom!",
+            "notes": [
+              [
+                "Hel",
+                "C4",
+                1.0
+              ],
+              [
+                "lo, ",
+                "D4",
+                1.0
+              ],
+              [
+                "hel",
+                "E4",
+                1.0
+              ],
+              [
+                "lo! ",
+                "C4",
+                1.0
+              ],
+              [
+                "Hel",
+                "C4",
+                1.0
+              ],
+              [
+                "lo, ",
+                "D4",
+                1.0
+              ],
+              [
+                "hel",
+                "E4",
+                1.0
+              ],
+              [
+                "lo!",
+                "C4",
+                1.0
+              ]
+            ]
+          },
+          {
+            "en": "How are you? How are you?",
+            "uz": "Qalaysan? Qalaysan?",
+            "notes": [
+              [
+                "How ",
+                "E4",
+                1.0
+              ],
+              [
+                "are ",
+                "F4",
+                1.0
+              ],
+              [
+                "you? ",
+                "G4",
+                2.0
+              ],
+              [
+                "How ",
+                "E4",
+                1.0
+              ],
+              [
+                "are ",
+                "F4",
+                1.0
+              ],
+              [
+                "you?",
+                "G4",
+                2.0
+              ]
+            ]
+          },
+          {
+            "en": "I'm fine, thank you, thank you! I'm fine, thank you, thank you!",
+            "uz": "Yaxshiman, rahmat, rahmat!",
+            "notes": [
+              [
+                "I'm ",
+                "G4",
+                0.5
+              ],
+              [
+                "fine, ",
+                "A4",
+                0.5
+              ],
+              [
+                "thank ",
+                "G4",
+                0.5
+              ],
+              [
+                "you, ",
+                "F4",
+                0.5
+              ],
+              [
+                "thank ",
+                "E4",
+                1.0
+              ],
+              [
+                "you! ",
+                "C4",
+                1.0
+              ],
+              [
+                "I'm ",
+                "G4",
+                0.5
+              ],
+              [
+                "fine, ",
+                "A4",
+                0.5
+              ],
+              [
+                "thank ",
+                "G4",
+                0.5
+              ],
+              [
+                "you, ",
+                "F4",
+                0.5
+              ],
+              [
+                "thank ",
+                "E4",
+                1.0
+              ],
+              [
+                "you!",
+                "C4",
+                1.0
+              ]
+            ]
+          },
+          {
+            "en": "Goodbye, friend! Goodbye, friend!",
+            "uz": "Xayr, do'stim! Xayr, do'stim!",
+            "notes": [
+              [
+                "Good",
+                "C4",
+                1.0
+              ],
+              [
+                "bye, ",
+                "G3",
+                1.0
+              ],
+              [
+                "friend! ",
+                "C4",
+                2.0
+              ],
+              [
+                "Good",
+                "C4",
+                1.0
+              ],
+              [
+                "bye, ",
+                "G3",
+                1.0
+              ],
+              [
+                "friend!",
+                "C4",
+                2.0
+              ]
+            ]
+          },
+          {
+            "en": "Yes, please! Yes, please! No, thank you! No, thank you!",
+            "uz": "Ha, iltimos! Yo'q, rahmat!",
+            "notes": [
+              [
+                "Yes, ",
+                "C4",
+                1.0
+              ],
+              [
+                "please! ",
+                "D4",
+                1.0
+              ],
+              [
+                "Yes, ",
+                "E4",
+                1.0
+              ],
+              [
+                "please! ",
+                "C4",
+                1.0
+              ],
+              [
+                "No, ",
+                "E4",
+                1.0
+              ],
+              [
+                "thank ",
+                "F4",
+                1.0
+              ],
+              [
+                "you! ",
+                "G4",
+                2.0
+              ],
+              [
+                "No, ",
+                "E4",
+                1.0
+              ],
+              [
+                "thank ",
+                "F4",
+                1.0
+              ],
+              [
+                "you!",
+                "G4",
+                2.0
+              ]
+            ]
+          },
+          {
+            "en": "Goodbye, friend! Goodbye, friend!",
+            "uz": "Xayr, do'stim! Xayr, do'stim!",
+            "notes": [
+              [
+                "Good",
+                "C4",
+                1.0
+              ],
+              [
+                "bye, ",
+                "G3",
+                1.0
+              ],
+              [
+                "friend! ",
+                "C4",
+                2.0
+              ],
+              [
+                "Good",
+                "C4",
+                1.0
+              ],
+              [
+                "bye, ",
+                "G3",
+                1.0
+              ],
+              [
+                "friend!",
+                "C4",
+                2.0
+              ]
+            ]
+          }
+        ],
+        "bpm": 104,
+        "beats_per_bar": 4
+      }
+    },
+    {
+      "id": "colours",
+      "title": "Ranglar",
+      "emoji": "🎨",
+      "words": [
+        {
+          "en": "red",
+          "uz": "qizil",
+          "emoji": "🔴"
+        },
+        {
+          "en": "blue",
+          "uz": "ko'k",
+          "emoji": "🔵"
+        },
+        {
+          "en": "yellow",
+          "uz": "sariq",
+          "emoji": "🟡"
+        },
+        {
+          "en": "green",
+          "uz": "yashil",
+          "emoji": "🟢"
+        },
+        {
+          "en": "black",
+          "uz": "qora",
+          "emoji": "⚫"
+        },
+        {
+          "en": "white",
+          "uz": "oq",
+          "emoji": "⚪"
+        }
+      ],
+      "song": {
+        "title": "Colours, colours",
+        "melody": "Twinkle, Twinkle, Little Star",
+        "lines": [
+          {
+            "en": "Red and yellow, green and blue,",
+            "uz": "Qizil va sariq, yashil va ko'k,",
+            "notes": [
+              [
+                "Red ",
+                "C4",
+                1.0
+              ],
+              [
+                "and ",
+                "C4",
+                1.0
+              ],
+              [
+                "yel",
+                "G4",
+                1.0
+              ],
+              [
+                "low, ",
+                "G4",
+                1.0
+              ],
+              [
+                "green ",
+                "A4",
+                1.0
+              ],
+              [
+                "and ",
+                "A4",
+                1.0
+              ],
+              [
+                "blue,",
+                "G4",
+                2.0
+              ]
+            ]
+          },
+          {
+            "en": "I can say my colours too!",
+            "uz": "Men ham ranglarni ayta olaman!",
+            "notes": [
+              [
+                "I ",
+                "F4",
+                1.0
+              ],
+              [
+                "can ",
+                "F4",
+                1.0
+              ],
+              [
+                "say ",
+                "E4",
+                1.0
+              ],
+              [
+                "my ",
+                "E4",
+                1.0
+              ],
+              [
+                "co",
+                "D4",
+                1.0
+              ],
+              [
+                "lours ",
+                "D4",
+                1.0
+              ],
+              [
+                "too!",
+                "C4",
+                2.0
+              ]
+            ]
+          },
+          {
+            "en": "Black and white and blue and red,",
+            "uz": "Qora va oq, ko'k va qizil,",
+            "notes": [
+              [
+                "Black ",
+                "G4",
+                1.0
+              ],
+              [
+                "and ",
+                "G4",
+                1.0
+              ],
+              [
+                "white ",
+                "F4",
+                1.0
+              ],
+              [
+                "and ",
+                "F4",
+                1.0
+              ],
+              [
+                "blue ",
+                "E4",
+                1.0
+              ],
+              [
+                "and ",
+                "E4",
+                1.0
+              ],
+              [
+                "red,",
+                "D4",
+                2.0
+              ]
+            ]
+          },
+          {
+            "en": "Colours, colours in my head!",
+            "uz": "Ranglar, ranglar yodimda!",
+            "notes": [
+              [
+                "Co",
+                "G4",
+                1.0
+              ],
+              [
+                "lours, ",
+                "G4",
+                1.0
+              ],
+              [
+                "co",
+                "F4",
+                1.0
+              ],
+              [
+                "lours ",
+                "F4",
+                1.0
+              ],
+              [
+                "in ",
+                "E4",
+                1.0
+              ],
+              [
+                "my ",
+                "E4",
+                1.0
+              ],
+              [
+                "head!",
+                "D4",
+                2.0
+              ]
+            ]
+          },
+          {
+            "en": "Red and yellow, green and blue,",
+            "uz": "Qizil va sariq, yashil va ko'k,",
+            "notes": [
+              [
+                "Red ",
+                "C4",
+                1.0
+              ],
+              [
+                "and ",
+                "C4",
+                1.0
+              ],
+              [
+                "yel",
+                "G4",
+                1.0
+              ],
+              [
+                "low, ",
+                "G4",
+                1.0
+              ],
+              [
+                "green ",
+                "A4",
+                1.0
+              ],
+              [
+                "and ",
+                "A4",
+                1.0
+              ],
+              [
+                "blue,",
+                "G4",
+                2.0
+              ]
+            ]
+          },
+          {
+            "en": "I can say my colours too!",
+            "uz": "Men ham ranglarni ayta olaman!",
+            "notes": [
+              [
+                "I ",
+                "F4",
+                1.0
+              ],
+              [
+                "can ",
+                "F4",
+                1.0
+              ],
+              [
+                "say ",
+                "E4",
+                1.0
+              ],
+              [
+                "my ",
+                "E4",
+                1.0
+              ],
+              [
+                "co",
+                "D4",
+                1.0
+              ],
+              [
+                "lours ",
+                "D4",
+                1.0
+              ],
+              [
+                "too!",
+                "C4",
+                2.0
+              ]
+            ]
+          }
+        ],
+        "bpm": 96,
+        "beats_per_bar": 4
+      }
+    },
+    {
+      "id": "fruits",
+      "title": "Mevalar",
+      "emoji": "🍎",
+      "words": [
+        {
+          "en": "apple",
+          "uz": "olma",
+          "emoji": "🍎"
+        },
+        {
+          "en": "banana",
+          "uz": "banan",
+          "emoji": "🍌"
+        },
+        {
+          "en": "orange",
+          "uz": "apelsin",
+          "emoji": "🍊"
+        },
+        {
+          "en": "grapes",
+          "uz": "uzum",
+          "emoji": "🍇"
+        },
+        {
+          "en": "melon",
+          "uz": "qovun",
+          "emoji": "🍈"
+        },
+        {
+          "en": "watermelon",
+          "uz": "tarvuz",
+          "emoji": "🍉"
+        }
+      ],
+      "song": {
+        "title": "Yummy fruits",
+        "melody": "London Bridge Is Falling Down",
+        "lines": [
+          {
+            "en": "Apple, banana, yum, yum!",
+            "uz": "Olma, banan, mazali!",
+            "notes": [
+              [
+                "Ap",
+                "G4",
+                1.5
+              ],
+              [
+                "ple, ",
+                "A4",
+                0.5
+              ],
+              [
+                "ba",
+                "G4",
+                1.0
+              ],
+              [
+                "na",
+                "F4",
+                1.0
+              ],
+              [
+                "na, ",
+                "E4",
+                1.0
+              ],
+              [
+                "yum, ",
+                "F4",
+                1.0
+              ],
+              [
+                "yum!",
+                "G4",
+                2.0
+              ]
+            ]
+          },
+          {
+            "en": "Orange, yum! Orange, yum!",
+            "uz": "Apelsin, mazali!",
+            "notes": [
+              [
+                "O",
+                "D4",
+                1.0
+              ],
+              [
+                "range, ",
+                "E4",
+                1.0
+              ],
+              [
+                "yum! ",
+                "F4",
+                2.0
+              ],
+              [
+                "O",
+                "E4",
+                1.0
+              ],
+              [
+                "range, ",
+                "F4",
+                1.0
+              ],
+              [
+                "yum!",
+                "G4",
+                2.0
+              ]
+            ]
+          },
+          {
+            "en": "Grapes and melon, here they come,",
+            "uz": "Uzum va qovun, mana ular,",
+            "notes": [
+              [
+                "Grapes ",
+                "G4",
+                1.5
+              ],
+              [
+                "and ",
+                "A4",
+                0.5
+              ],
+              [
+                "me",
+                "G4",
+                1.0
+              ],
+              [
+                "lon, ",
+                "F4",
+                1.0
+              ],
+              [
+                "here ",
+                "E4",
+                1.0
+              ],
+              [
+                "they ",
+                "F4",
+                1.0
+              ],
+              [
+                "come,",
+                "G4",
+                2.0
+              ]
+            ]
+          },
+          {
+            "en": "Watermelon!",
+            "uz": "Tarvuz!",
+            "notes": [
+              [
+                "Wa",
+                "D4",
+                2.0
+              ],
+              [
+                "ter",
+                "G4",
+                2.0
+              ],
+              [
+                "me",
+                "E4",
+                1.0
+              ],
+              [
+                "lon!",
+                "C4",
+                3.0
+              ]
+            ]
+          }
+        ],
+        "bpm": 112,
+        "beats_per_bar": 4
+      }
+    },
+    {
+      "id": "numbers",
+      "title": "Sonlar",
+      "emoji": "🔢",
+      "words": [
+        {
+          "en": "one",
+          "uz": "bir",
+          "emoji": "1️⃣"
+        },
+        {
+          "en": "two",
+          "uz": "ikki",
+          "emoji": "2️⃣"
+        },
+        {
+          "en": "three",
+          "uz": "uch",
+          "emoji": "3️⃣"
+        },
+        {
+          "en": "four",
+          "uz": "to'rt",
+          "emoji": "4️⃣"
+        },
+        {
+          "en": "five",
+          "uz": "besh",
+          "emoji": "5️⃣"
+        },
+        {
+          "en": "six",
+          "uz": "olti",
+          "emoji": "6️⃣"
+        },
+        {
+          "en": "seven",
+          "uz": "yetti",
+          "emoji": "7️⃣"
+        },
+        {
+          "en": "eight",
+          "uz": "sakkiz",
+          "emoji": "8️⃣"
+        },
+        {
+          "en": "nine",
+          "uz": "to'qqiz",
+          "emoji": "9️⃣"
+        },
+        {
+          "en": "ten",
+          "uz": "o'n",
+          "emoji": "🔟"
+        }
+      ],
+      "song": {
+        "title": "Let's count!",
+        "melody": "an original counting tune",
+        "lines": [
+          {
+            "en": "One, two, three, four, five,",
+            "uz": "Bir, ikki, uch, to'rt, besh,",
+            "notes": [
+              [
+                "One, ",
+                "C4",
+                1.0
+              ],
+              [
+                "two, ",
+                "D4",
+                1.0
+              ],
+              [
+                "three, ",
+                "E4",
+                1.0
+              ],
+              [
+                "four, ",
+                "F4",
+                1.0
+              ],
+              [
+                "five,",
+                "G4",
+                4.0
+              ]
+            ]
+          },
+          {
+            "en": "I can count, I feel alive!",
+            "uz": "Men sanay olaman, zo'r!",
+            "notes": [
+              [
+                "I ",
+                "G4",
+                1.0
+              ],
+              [
+                "can ",
+                "G4",
+                1.0
+              ],
+              [
+                "count, ",
+                "A4",
+                1.0
+              ],
+              [
+                "I ",
+                "G4",
+                1.0
+              ],
+              [
+                "feel ",
+                "F4",
+                1.0
+              ],
+              [
+                "a",
+                "E4",
+                1.0
+              ],
+              [
+                "live!",
+                "D4",
+                2.0
+              ]
+            ]
+          },
+          {
+            "en": "Six, seven, eight, nine, ten,",
+            "uz": "Olti, yetti, sakkiz, to'qqiz, o'n,",
+            "notes": [
+              [
+                "Six, ",
+                "A4",
+                1.0
+              ],
+              [
+                "se",
+                "B4",
+                0.5
+              ],
+              [
+                "ven, ",
+                "B4",
+                0.5
+              ],
+              [
+                "eight, ",
+                "C5",
+                1.0
+              ],
+              [
+                "nine, ",
+                "D5",
+                1.0
+              ],
+              [
+                "ten,",
+                "C5",
+                4.0
+              ]
+            ]
+          },
+          {
+            "en": "Let's count it all again!",
+            "uz": "Keling, yana sanaymiz!",
+            "notes": [
+              [
+                "Let's ",
+                "G4",
+                1.0
+              ],
+              [
+                "count ",
+                "E4",
+                1.0
+              ],
+              [
+                "it ",
+                "F4",
+                0.5
+              ],
+              [
+                "all ",
+                "D4",
+                1.5
+              ],
+              [
+                "a",
+                "D4",
+                1.0
+              ],
+              [
+                "gain!",
+                "C4",
+                3.0
+              ]
+            ]
+          }
+        ],
+        "bpm": 100,
+        "beats_per_bar": 4
+      }
+    },
+    {
+      "id": "animals",
+      "title": "Hayvonlar",
+      "emoji": "🐾",
+      "words": [
+        {
+          "en": "cat",
+          "uz": "mushuk",
+          "emoji": "🐱"
+        },
+        {
+          "en": "dog",
+          "uz": "it",
+          "emoji": "🐶"
+        },
+        {
+          "en": "cow",
+          "uz": "sigir",
+          "emoji": "🐮"
+        },
+        {
+          "en": "horse",
+          "uz": "ot",
+          "emoji": "🐴"
+        },
+        {
+          "en": "bird",
+          "uz": "qush",
+          "emoji": "🐦"
+        },
+        {
+          "en": "fish",
+          "uz": "baliq",
+          "emoji": "🐟"
+        }
+      ],
+      "song": {
+        "title": "On the farm",
+        "melody": "Old MacDonald Had a Farm",
+        "lines": [
+          {
+            "en": "On the farm there is a cow,",
+            "uz": "Fermada sigir bor,",
+            "notes": [
+              [
+                "On ",
+                "C4",
+                1.0
+              ],
+              [
+                "the ",
+                "C4",
+                1.0
+              ],
+              [
+                "farm ",
+                "C4",
+                1.0
+              ],
+              [
+                "there ",
+                "G3",
+                1.0
+              ],
+              [
+                "is ",
+                "A3",
+                1.0
+              ],
+              [
+                "a ",
+                "A3",
+                1.0
+              ],
+              [
+                "cow,",
+                "G3",
+                2.0
+              ]
+            ]
+          },
+          {
+            "en": "E-I-E-I-O!",
+            "uz": "E-I-E-I-O!",
+            "notes": [
+              [
+                "E-",
+                "E4",
+                1.0
+              ],
+              [
+                "I-",
+                "E4",
+                1.0
+              ],
+              [
+                "E-",
+                "D4",
+                1.0
+              ],
+              [
+                "I-",
+                "D4",
+                1.0
+              ],
+              [
+                "O!",
+                "C4",
+                4.0
+              ]
+            ]
+          },
+          {
+            "en": "Cat and dog and horse and bird,",
+            "uz": "Mushuk, it, ot va qush,",
+            "notes": [
+              [
+                "Cat ",
+                "C4",
+                1.0
+              ],
+              [
+                "and ",
+                "C4",
+                1.0
+              ],
+              [
+                "dog ",
+                "C4",
+                1.0
+              ],
+              [
+                "and ",
+                "G3",
+                1.0
+              ],
+              [
+                "horse ",
+                "A3",
+                1.0
+              ],
+              [
+                "and ",
+                "A3",
+                1.0
+              ],
+              [
+                "bird,",
+                "G3",
+                2.0
+              ]
+            ]
+          },
+          {
+            "en": "Little fish, E-I-E-I-O!",
+            "uz": "Va kichkina baliq, E-I-E-I-O!",
+            "notes": [
+              [
+                "Lit",
+                "G3",
+                0.5
+              ],
+              [
+                "tle ",
+                "G3",
+                0.5
+              ],
+              [
+                "fish, ",
+                "C4",
+                1.0
+              ],
+              [
+                "E-",
+                "E4",
+                1.0
+              ],
+              [
+                "I-",
+                "E4",
+                1.0
+              ],
+              [
+                "E-",
+                "D4",
+                1.0
+              ],
+              [
+                "I-",
+                "D4",
+                1.0
+              ],
+              [
+                "O!",
+                "C4",
+                2.0
+              ]
+            ]
+          }
+        ],
+        "bpm": 116,
+        "beats_per_bar": 4
+      }
+    },
+    {
+      "id": "family",
+      "title": "Oila",
+      "emoji": "👨‍👩‍👧",
+      "words": [
+        {
+          "en": "mother",
+          "uz": "ona",
+          "emoji": "👩"
+        },
+        {
+          "en": "father",
+          "uz": "ota",
+          "emoji": "👨"
+        },
+        {
+          "en": "sister",
+          "uz": "opa / singil",
+          "emoji": "👧"
+        },
+        {
+          "en": "brother",
+          "uz": "aka / uka",
+          "emoji": "👦"
+        },
+        {
+          "en": "grandmother",
+          "uz": "buvi",
+          "emoji": "👵"
+        },
+        {
+          "en": "grandfather",
+          "uz": "bobo",
+          "emoji": "👴"
+        }
+      ],
+      "song": {
+        "title": "My family",
+        "melody": "Row, Row, Row Your Boat",
+        "lines": [
+          {
+            "en": "Mother, father, me,",
+            "uz": "Ona, ota va men,",
+            "notes": [
+              [
+                "Mo",
+                "C4",
+                1.5
+              ],
+              [
+                "ther, ",
+                "C4",
+                1.5
+              ],
+              [
+                "fa",
+                "C4",
+                1.0
+              ],
+              [
+                "ther, ",
+                "D4",
+                0.5
+              ],
+              [
+                "me,",
+                "E4",
+                1.5
+              ]
+            ]
+          },
+          {
+            "en": "Sister, brother, see!",
+            "uz": "Opa-singil, aka-uka, qara!",
+            "notes": [
+              [
+                "Sis",
+                "E4",
+                1.0
+              ],
+              [
+                "ter, ",
+                "D4",
+                0.5
+              ],
+              [
+                "bro",
+                "E4",
+                1.0
+              ],
+              [
+                "ther, ",
+                "F4",
+                0.5
+              ],
+              [
+                "see!",
+                "G4",
+                3.0
+              ]
+            ]
+          },
+          {
+            "en": "Grandmother, grandfather, love us all together,",
+            "uz": "Buvi, bobo, hammamizni sevadi,",
+            "notes": [
+              [
+                "Grand",
+                "C5",
+                0.5
+              ],
+              [
+                "mo",
+                "C5",
+                0.5
+              ],
+              [
+                "ther, ",
+                "C5",
+                0.5
+              ],
+              [
+                "grand",
+                "G4",
+                0.5
+              ],
+              [
+                "fa",
+                "G4",
+                0.5
+              ],
+              [
+                "ther, ",
+                "G4",
+                0.5
+              ],
+              [
+                "love ",
+                "E4",
+                0.5
+              ],
+              [
+                "us ",
+                "E4",
+                0.5
+              ],
+              [
+                "all ",
+                "E4",
+                0.5
+              ],
+              [
+                "to",
+                "C4",
+                0.5
+              ],
+              [
+                "ge",
+                "C4",
+                0.5
+              ],
+              [
+                "ther,",
+                "C4",
+                0.5
+              ]
+            ]
+          },
+          {
+            "en": "Happy family!",
+            "uz": "Baxtli oila!",
+            "notes": [
+              [
+                "Hap",
+                "G4",
+                1.0
+              ],
+              [
+                "py ",
+                "F4",
+                0.5
+              ],
+              [
+                "fa",
+                "E4",
+                1.0
+              ],
+              [
+                "mi",
+                "D4",
+                0.5
+              ],
+              [
+                "ly!",
+                "C4",
+                3.0
+              ]
+            ]
+          }
+        ],
+        "bpm": 92,
+        "beats_per_bar": 3
+      }
+    },
+    {
+      "id": "food",
+      "title": "Ovqat va ichimliklar",
+      "emoji": "🍞",
+      "words": [
+        {
+          "en": "bread",
+          "uz": "non",
+          "emoji": "🍞"
+        },
+        {
+          "en": "water",
+          "uz": "suv",
+          "emoji": "💧"
+        },
+        {
+          "en": "milk",
+          "uz": "sut",
+          "emoji": "🥛"
+        },
+        {
+          "en": "tea",
+          "uz": "choy",
+          "emoji": "🍵"
+        },
+        {
+          "en": "rice",
+          "uz": "guruch",
+          "emoji": "🍚"
+        },
+        {
+          "en": "egg",
+          "uz": "tuxum",
+          "emoji": "🥚"
+        }
+      ],
+      "song": {
+        "title": "Breakfast song",
+        "melody": "Mary Had a Little Lamb",
+        "lines": [
+          {
+            "en": "Bread and milk and tea for me,",
+            "uz": "Men uchun non, sut va choy,",
+            "notes": [
+              [
+                "Bread ",
+                "E4",
+                1.0
+              ],
+              [
+                "and ",
+                "D4",
+                1.0
+              ],
+              [
+                "milk ",
+                "C4",
+                1.0
+              ],
+              [
+                "and ",
+                "D4",
+                1.0
+              ],
+              [
+                "tea ",
+                "E4",
+                1.0
+              ],
+              [
+                "for ",
+                "E4",
+                1.0
+              ],
+              [
+                "me,",
+                "E4",
+                2.0
+              ]
+            ]
+          },
+          {
+            "en": "Tea for me, tea for me,",
+            "uz": "Men uchun choy,",
+            "notes": [
+              [
+                "Tea ",
+                "D4",
+                1.0
+              ],
+              [
+                "for ",
+                "D4",
+                1.0
+              ],
+              [
+                "me, ",
+                "D4",
+                2.0
+              ],
+              [
+                "tea ",
+                "E4",
+                1.0
+              ],
+              [
+                "for ",
+                "G4",
+                1.0
+              ],
+              [
+                "me,",
+                "G4",
+                2.0
+              ]
+            ]
+          },
+          {
+            "en": "Rice and eggs and water for me,",
+            "uz": "Guruch, tuxum va suv men uchun,",
+            "notes": [
+              [
+                "Rice ",
+                "E4",
+                1.0
+              ],
+              [
+                "and ",
+                "D4",
+                1.0
+              ],
+              [
+                "eggs ",
+                "C4",
+                1.0
+              ],
+              [
+                "and ",
+                "D4",
+                1.0
+              ],
+              [
+                "wa",
+                "E4",
+                1.0
+              ],
+              [
+                "ter ",
+                "E4",
+                1.0
+              ],
+              [
+                "for ",
+                "E4",
+                1.0
+              ],
+              [
+                "me,",
+                "E4",
+                1.0
+              ]
+            ]
+          },
+          {
+            "en": "Yummy food for me!",
+            "uz": "Men uchun mazali taom!",
+            "notes": [
+              [
+                "Yum",
+                "D4",
+                1.0
+              ],
+              [
+                "my ",
+                "D4",
+                1.0
+              ],
+              [
+                "food ",
+                "E4",
+                1.0
+              ],
+              [
+                "for ",
+                "D4",
+                1.0
+              ],
+              [
+                "me!",
+                "C4",
+                4.0
+              ]
+            ]
+          }
+        ],
+        "bpm": 108,
+        "beats_per_bar": 4
+      }
+    },
+    {
+      "id": "days",
+      "title": "Hafta kunlari",
+      "emoji": "📅",
+      "words": [
+        {
+          "en": "Monday",
+          "uz": "dushanba",
+          "emoji": "📅"
+        },
+        {
+          "en": "Tuesday",
+          "uz": "seshanba",
+          "emoji": "📅"
+        },
+        {
+          "en": "Wednesday",
+          "uz": "chorshanba",
+          "emoji": "📅"
+        },
+        {
+          "en": "Thursday",
+          "uz": "payshanba",
+          "emoji": "📅"
+        },
+        {
+          "en": "Friday",
+          "uz": "juma",
+          "emoji": "📅"
+        },
+        {
+          "en": "Saturday",
+          "uz": "shanba",
+          "emoji": "📅"
+        },
+        {
+          "en": "Sunday",
+          "uz": "yakshanba",
+          "emoji": "📅"
+        }
+      ],
+      "song": {
+        "title": "Seven days",
+        "melody": "an original days-of-the-week tune",
+        "lines": [
+          {
+            "en": "Monday, Tuesday, Wednesday, Thursday,",
+            "uz": "Dushanba, seshanba, chorshanba, payshanba,",
+            "notes": [
+              [
+                "Mon",
+                "C4",
+                1.0
+              ],
+              [
+                "day, ",
+                "E4",
+                1.0
+              ],
+              [
+                "Tues",
+                "D4",
+                1.0
+              ],
+              [
+                "day, ",
+                "F4",
+                1.0
+              ],
+              [
+                "Wednes",
+                "E4",
+                1.0
+              ],
+              [
+                "day, ",
+                "G4",
+                1.0
+              ],
+              [
+                "Thurs",
+                "F4",
+                1.0
+              ],
+              [
+                "day,",
+                "A4",
+                1.0
+              ]
+            ]
+          },
+          {
+            "en": "Friday, Saturday, Sunday too!",
+            "uz": "Juma, shanba, yakshanba ham!",
+            "notes": [
+              [
+                "Fri",
+                "G4",
+                1.0
+              ],
+              [
+                "day, ",
+                "G4",
+                1.0
+              ],
+              [
+                "Sat",
+                "A4",
+                1.0
+              ],
+              [
+                "ur",
+                "G4",
+                0.5
+              ],
+              [
+                "day, ",
+                "F4",
+                0.5
+              ],
+              [
+                "Sun",
+                "E4",
+                1.0
+              ],
+              [
+                "day ",
+                "D4",
+                1.0
+              ],
+              [
+                "too!",
+                "E4",
+                2.0
+              ]
+            ]
+          },
+          {
+            "en": "Seven days are in a week,",
+            "uz": "Bir haftada yetti kun bor,",
+            "notes": [
+              [
+                "Se",
+                "C4",
+                1.0
+              ],
+              [
+                "ven ",
+                "E4",
+                1.0
+              ],
+              [
+                "days ",
+                "G4",
+                1.0
+              ],
+              [
+                "are ",
+                "G4",
+                1.0
+              ],
+              [
+                "in ",
+                "A4",
+                1.0
+              ],
+              [
+                "a ",
+                "A4",
+                1.0
+              ],
+              [
+                "week,",
+                "G4",
+                2.0
+              ]
+            ]
+          },
+          {
+            "en": "And I love them all, it's true!",
+            "uz": "Hammasini yaxshi ko'raman!",
+            "notes": [
+              [
+                "And ",
+                "F4",
+                1.0
+              ],
+              [
+                "I ",
+                "F4",
+                1.0
+              ],
+              [
+                "love ",
+                "E4",
+                1.0
+              ],
+              [
+                "them ",
+                "E4",
+                1.0
+              ],
+              [
+                "all, ",
+                "D4",
+                1.0
+              ],
+              [
+                "it's ",
+                "D4",
+                1.0
+              ],
+              [
+                "true!",
+                "C4",
+                2.0
+              ]
+            ]
+          }
+        ],
+        "bpm": 104,
+        "beats_per_bar": 4
+      }
+    }
+  ]
+}

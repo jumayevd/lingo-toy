@@ -1,0 +1,4 @@
+# Free, self-hosted providers (STT_PROVIDER=whisper, TTS_PROVIDER=kokoro).
+# LLM_PROVIDER=ollama needs Ollama installed separately: https://ollama.com
+faster-whisper>=1.1
+kokoro>=0.9

@@ -1,0 +1,25 @@
+# Secrets
+.env
+firmware/esp32/include/config.h
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Audio produced by local testing
+*.wav
+*.pcm
+!samples/*.wav
+
+# Models downloaded by local providers
+models/
+
+# PlatformIO
+firmware/esp32/.pio/
+
+.vercel
+
+# Toy progress (per device)
+data/progress/
