@@ -25,6 +25,11 @@ class Settings(BaseSettings):
     device_tokens: str = ""
     # Required by the web UI's /api endpoints when set. Set it on any public deployment.
     app_access_code: str = ""
+    # Public demo: voice lessons (/api/live-token) work without the access code, within these limits
+    # (counted per server instance; on serverless hosts they are best effort). /api/turn still needs the code.
+    public_demo: bool = False
+    demo_tokens_per_ip_hour: int = 30
+    demo_tokens_per_day: int = 800
 
     engine: Literal["live", "pipeline"] = "pipeline"
     # The web UI: "live" = the browser talks to Gemini Live with a short-lived token from /api/live-token;

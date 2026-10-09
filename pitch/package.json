@@ -1,0 +1,13 @@
+{
+  "name": "lingo-pitch-video",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "voice": "..\\.venv\\Scripts\\python make_voice.py",
+    "audio": "..\\.venv\\Scripts\\python make_audio.py",
+    "render": "node capture.mjs"
+  },
+  "devDependencies": {
+    "puppeteer-core": "24.10.0"
+  }
+}

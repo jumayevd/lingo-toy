@@ -1,0 +1,251 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Lingo 3D</title>
+<style>html, body { margin: 0; background: transparent; overflow: hidden; } canvas { display: block; }</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<script type="module">
+// The Lingo toy in 3D. ?view=hero|front|side|top|back|exploded|variants&w=1600&h=1600
+// render3d.mjs screenshots each view (transparent background) for the pitch deck.
+import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+
+const q = new URLSearchParams(location.search);
+const view = q.get("view") || "hero";
+const W = +(q.get("w") || 1600), H = +(q.get("h") || 1600);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(W, H);
+renderer.setClearColor(0x000000, 0);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.55;
+
+const key = new THREE.DirectionalLight(0xfff1e0, 2.6);
+key.position.set(-1.5, 11, 4.5);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.camera.left = -5; key.shadow.camera.right = 5; key.shadow.camera.top = 5; key.shadow.camera.bottom = -5;
+key.shadow.radius = 8; key.shadow.bias = -0.0005;
+scene.add(key);
+const rim = new THREE.DirectionalLight(0xffd6b0, 1.6); rim.position.set(5, 4, -6); scene.add(rim);
+const fill = new THREE.DirectionalLight(0xdfe8ff, 0.6); fill.position.set(6, 2, 4); scene.add(fill);
+scene.add(new THREE.HemisphereLight(0xfff4ea, 0xb98a66, 0.5));
+
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.16 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+
+const mat = {
+  base: new THREE.MeshPhysicalMaterial({ color: 0xf7ecdf, roughness: 0.55, clearcoat: 0.2, clearcoatRoughness: 0.5 }),
+  grille: new THREE.MeshStandardMaterial({ color: 0xb59b80, roughness: 0.8 }),
+  white: new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.25, clearcoat: 0.6 }),
+  pupil: new THREE.MeshPhysicalMaterial({ color: 0x1e1510, roughness: 0.15, clearcoat: 1 }),
+  shine: new THREE.MeshBasicMaterial({ color: 0xffffff }),
+  cheek: new THREE.MeshStandardMaterial({ color: 0xff5d7a, roughness: 0.7, transparent: true, opacity: 0.5 }),
+  mouth: new THREE.MeshPhysicalMaterial({ color: 0x2d2118, roughness: 0.4 }),
+  leaf: new THREE.MeshPhysicalMaterial({ color: 0x33c27f, roughness: 0.45, clearcoat: 0.4, side: THREE.DoubleSide }),
+  stem: new THREE.MeshStandardMaterial({ color: 0x2a9d65, roughness: 0.6 }),
+  button: new THREE.MeshPhysicalMaterial({ color: 0xff8a3d, roughness: 0.35, clearcoat: 0.8 }),
+  buttonRim: new THREE.MeshStandardMaterial({ color: 0xe0661f, roughness: 0.5 }),
+};
+const bodyMat = (hex, sheen) => new THREE.MeshPhysicalMaterial({ color: hex, roughness: 0.48, clearcoat: 0.35, clearcoatRoughness: 0.35, sheen: 0.5, sheenColor: new THREE.Color(sheen), sheenRoughness: 0.6 });
+const ledMat = (hex) => new THREE.MeshStandardMaterial({ color: hex, emissive: hex, emissiveIntensity: 2.2, roughness: 0.3 });
+
+const shadowAll = (o) => o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+
+// ---------- parts ----------
+const R = 1, SY = 0.95, SZ = 0.98; // body: a slightly squashed sphere
+
+function surface(yaw, pitch, out = 0) {
+  // point + outward normal on the body ellipsoid (local, centre at origin); yaw 0 = facing +z
+  const d = new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
+  const p = new THREE.Vector3(d.x * R, d.y * R * SY, d.z * R * SZ);
+  const n = new THREE.Vector3(p.x / (R * R), p.y / (R * SY) ** 2, p.z / (R * SZ) ** 2).normalize();
+  return { p: p.addScaledVector(n, out), n };
+}
+function stick(mesh, yaw, pitch, out, spin = 0) {
+  const { p, n } = surface(yaw, pitch, out);
+  mesh.position.copy(p);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), n);
+  if (spin) mesh.rotateZ(spin);
+  return mesh;
+}
+
+function makeBody(color = 0xff7f32, sheen = 0xffc49a) {
+  const g = new THREE.Group();
+  const shell = new THREE.Mesh(new THREE.SphereGeometry(R, 160, 120), bodyMat(color, sheen));
+  shell.scale.set(1, SY, SZ);
+  g.add(shell);
+  for (const s of [-1, 1]) {
+    const eye = stick(new THREE.Mesh(new THREE.SphereGeometry(0.2, 64, 48), mat.white), s * 0.3, 0.13, -0.06);
+    eye.scale.set(1, 1.12, 0.5); g.add(eye);
+    const pupil = stick(new THREE.Mesh(new THREE.SphereGeometry(0.105, 48, 32), mat.pupil), s * 0.3 + 0.02, 0.1, 0.035);
+    pupil.scale.set(1, 1, 0.55); g.add(pupil);
+    g.add(stick(new THREE.Mesh(new THREE.SphereGeometry(0.032, 24, 16), mat.shine), s * 0.3 + 0.05, 0.15, 0.085));
+    const cheek = stick(new THREE.Mesh(new THREE.SphereGeometry(0.15, 48, 32), mat.cheek), s * 0.6, -0.17, -0.012);
+    cheek.scale.set(1, 0.62, 0.12); g.add(cheek);
+  }
+  // smile: a tube laid on the surface, with round ends
+  const pts = [];
+  for (let i = 0; i <= 24; i++) { const u = i / 12 - 1; pts.push(surface(u * 0.19, -0.15 - 0.09 * (1 - u * u), 0.004).p); }
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 64, 0.032, 16), mat.mouth));
+  for (const e of [pts[0], pts[pts.length - 1]]) { const cap = new THREE.Mesh(new THREE.SphereGeometry(0.032, 16, 12), mat.mouth); cap.position.copy(e); g.add(cap); }
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.2, 24), mat.stem);
+  stem.position.set(0, R * SY + 0.06, 0); g.add(stem);
+  const shape = new THREE.Shape();
+  shape.moveTo(0, 0); shape.bezierCurveTo(0.08, 0.28, 0.32, 0.42, 0.55, 0.42); shape.bezierCurveTo(0.5, 0.18, 0.28, 0.0, 0, 0);
+  const leaf = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 0.03, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 4, curveSegments: 32 }), mat.leaf);
+  leaf.position.set(0.0, R * SY + 0.14, -0.015); leaf.rotation.set(0, -0.5, 0.2); g.add(leaf);
+  shadowAll(g);
+  return g;
+}
+
+function makeBase(ledColor = 0xff9a4a) {
+  const g = new THREE.Group();
+  const prof = [[0, 0], [1.08, 0], [1.17, 0.03], [1.21, 0.1], [1.22, 0.42], [1.19, 0.5], [1.12, 0.53], [0, 0.53]].map(([x, y]) => new THREE.Vector2(x, y));
+  g.add(new THREE.Mesh(new THREE.LatheGeometry(prof, 160), mat.base));
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.155, 0.032, 24, 200), ledMat(ledColor));
+  ring.rotation.x = Math.PI / 2; ring.position.y = 0.515; ring.name = "led"; g.add(ring);
+  const dot = new THREE.CylinderGeometry(0.022, 0.022, 0.02, 16);
+  for (let row = 0; row < 3; row++) for (let i = 0; i < 6; i++) for (const s of [-1, 1]) {
+    const a = s * (0.27 + i * 0.075 + (row % 2) * 0.037), y = 0.18 + row * 0.085;
+    const m = new THREE.Mesh(dot, mat.grille);
+    m.position.set(Math.sin(a) * 1.218, y, Math.cos(a) * 1.218);
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(Math.sin(a), 0, Math.cos(a)));
+    g.add(m);
+  }
+  const btn = new THREE.Group();
+  const rimM = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.2, 0.06, 64), mat.buttonRim);
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.17, 0.08, 64), mat.button); cap.position.y = 0.03;
+  const mic = new THREE.Mesh(new THREE.CapsuleGeometry(0.03, 0.07, 8, 16), mat.white); mic.rotation.x = Math.PI / 2; mic.position.set(0, 0.075, -0.02);
+  const arc = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.012, 12, 32, Math.PI), mat.white); arc.rotation.set(-Math.PI / 2, 0, Math.PI); arc.position.set(0, 0.075, -0.015);
+  const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.05, 12), mat.white); foot.rotation.x = Math.PI / 2; foot.position.set(0, 0.075, 0.07);
+  btn.add(rimM, cap, mic, arc, foot);
+  btn.rotation.x = Math.PI / 2; btn.position.set(0, 0.27, 1.215); btn.name = "button";
+  g.add(btn);
+  shadowAll(g);
+  return g;
+}
+
+function makeToy(color, sheen, led) {
+  const toy = new THREE.Group();
+  toy.add(makeBase(led));
+  const body = makeBody(color, sheen);
+  body.position.y = 0.53 + R * SY - 0.17;
+  toy.add(body);
+  return toy;
+}
+
+// Inside: battery, main board (ESP32-S3), mic + amp boards, speaker
+function makeInternals() {
+  const parts = {};
+  const pcbMat = new THREE.MeshPhysicalMaterial({ color: 0x1f5f4a, roughness: 0.5, clearcoat: 0.5 });
+  const metal = new THREE.MeshStandardMaterial({ color: 0xc9ccd2, metalness: 1, roughness: 0.3 });
+  const black = new THREE.MeshStandardMaterial({ color: 0x1b1b20, roughness: 0.6 });
+  const gold = new THREE.MeshStandardMaterial({ color: 0xd9a944, metalness: 1, roughness: 0.25 });
+
+  const bat = new THREE.Group();
+  const cell = new THREE.Mesh(new RoundedBoxGeometry(1.1, 0.22, 0.62, 6, 0.06), new THREE.MeshPhysicalMaterial({ color: 0x4f6fa8, roughness: 0.35, clearcoat: 0.6 }));
+  const label = new THREE.Mesh(new RoundedBoxGeometry(0.7, 0.225, 0.4, 4, 0.04), new THREE.MeshStandardMaterial({ color: 0xe8edf5, roughness: 0.6 }));
+  bat.add(cell, label); parts.battery = bat;
+
+  const board = new THREE.Group();
+  board.add(new THREE.Mesh(new RoundedBoxGeometry(1.45, 0.05, 1.0, 4, 0.02), pcbMat));
+  const shield = new THREE.Mesh(new RoundedBoxGeometry(0.46, 0.07, 0.62, 3, 0.015), metal); shield.position.set(-0.2, 0.06, -0.05); board.add(shield);
+  const ant = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.012, 0.16), black); ant.position.set(-0.2, 0.035, -0.45); board.add(ant);
+  for (const [x, z, w, d] of [[0.35, 0.2, 0.22, 0.22], [0.42, -0.22, 0.14, 0.14], [0.15, 0.35, 0.1, 0.1]]) {
+    const c = new THREE.Mesh(new THREE.BoxGeometry(w, 0.05, d), black); c.position.set(x, 0.045, z); board.add(c);
+  }
+  const usb = new THREE.Mesh(new RoundedBoxGeometry(0.18, 0.07, 0.12, 3, 0.02), metal); usb.position.set(0, 0.05, 0.47); board.add(usb);
+  parts.board = board;
+
+  const micB = new THREE.Group();
+  micB.add(new THREE.Mesh(new RoundedBoxGeometry(0.32, 0.035, 0.32, 3, 0.01), new THREE.MeshPhysicalMaterial({ color: 0x2b3f9a, roughness: 0.5 })));
+  const port = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.04, 32), gold); port.position.y = 0.035; micB.add(port);
+  parts.mic = micB;
+
+  const amp = new THREE.Group();
+  amp.add(new THREE.Mesh(new RoundedBoxGeometry(0.34, 0.035, 0.28, 3, 0.01), new THREE.MeshPhysicalMaterial({ color: 0x6a2c8f, roughness: 0.5 })));
+  const chip = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.04, 0.1), black); chip.position.y = 0.035; amp.add(chip);
+  parts.amp = amp;
+
+  const spk = new THREE.Group();
+  const frame = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.46, 0.1, 64), black);
+  const surround = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.035, 16, 64), new THREE.MeshStandardMaterial({ color: 0x4a4a55, roughness: 0.9 }));
+  surround.rotation.x = Math.PI / 2; surround.position.y = 0.05;
+  const basket = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.42, 0.1, 64), new THREE.MeshStandardMaterial({ color: 0x2c2c33, roughness: 0.7 })); basket.position.y = 0.1;
+  const magnet = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.16, 48), metal); magnet.position.y = 0.22;
+  spk.add(frame, surround, basket, magnet); parts.speaker = spk;
+
+  for (const k in parts) shadowAll(parts[k]);
+  return parts;
+}
+
+// ---------- views ----------
+let camera = new THREE.PerspectiveCamera(30, W / H, 0.1, 100);
+const anchors = {};
+const look = (pos, target, fov = 30) => { camera.fov = fov; camera.position.set(...pos); camera.lookAt(...target); camera.updateProjectionMatrix(); };
+
+if (view === "variants") {
+  const colors = [[0xff7f32, 0xffc49a, 0xff9a4a], [0x4aa3ff, 0xbfe0ff, 0x4aa3ff], [0x2fbf7f, 0xbff2d8, 0x3fe08f], [0xff5d8f, 0xffc2d4, 0xff6fa0]];
+  colors.forEach(([c, s, l], i) => { const t = makeToy(c, s, l); t.position.x = (i - 1.5) * 3.0; t.rotation.y = -0.18; scene.add(t); });
+  look([0, 2.6, 11.2], [0, 1.15, 0], 30);
+  key.shadow.camera.left = -9; key.shadow.camera.right = 9; key.shadow.camera.updateProjectionMatrix();
+} else if (view === "exploded") {
+  const base = makeBase(0x3fa3ff); scene.add(base);
+  const P = makeInternals();
+  P.battery.position.set(0, 1.05, 0); scene.add(P.battery);
+  P.board.position.set(0, 1.75, 0); scene.add(P.board);
+  P.amp.position.set(1.05, 2.3, 0.25); P.amp.scale.setScalar(1.7); scene.add(P.amp);
+  P.mic.position.set(-1.05, 2.3, 0.35); P.mic.scale.setScalar(1.7); scene.add(P.mic);
+  P.speaker.position.set(0, 2.85, 0); scene.add(P.speaker);
+  const body = makeBody(); body.position.y = 4.25; scene.add(body);
+  const guide = new THREE.LineDashedMaterial({ color: 0xc89c76, dashSize: 0.08, gapSize: 0.07 });
+  const gl = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0.6, 0), new THREE.Vector3(0, 3.4, 0)]), guide);
+  gl.computeLineDistances(); scene.add(gl);
+  look([5.6, 4.6, 12.0], [0, 2.6, 0], 33);
+  key.shadow.camera.top = 7; key.shadow.camera.updateProjectionMatrix();
+  Object.assign(anchors, {
+    shell: [0.75, 4.4, 0.6], speaker: [0.5, 2.9, 0.1], board: [-0.6, 1.8, 0.4], mic: [-1.2, 2.33, 0.4], amp: [1.25, 2.33, 0.3],
+    battery: [0.55, 1.05, 0.3], led: [1.15, 0.52, 0.2], button: [0, 0.27, 1.25],
+  });
+} else {
+  const toy = makeToy(); scene.add(toy);
+  const t = [0, 1.25, 0];
+  if (view === "hero") look([3.3, 2.7, 6.4], [0, 1.15, 0], 30);
+  if (view === "front") look([0, 1.3, 7.6], t, 30);
+  if (view === "side") look([7.6, 1.3, 0], t, 30);
+  if (view === "back") look([-3.3, 2.3, -6.4], [0, 1.15, 0], 30);
+  if (view === "top") { look([0, 8.5, 0.001], [0, 0, 0], 30); camera.up.set(0, 0, -1); camera.lookAt(0, 0, 0); }
+  if (view === "listen") { toy.traverse((m) => { if (m.name === "led") m.material = ledMat(0x3fa3ff); }); look([3.3, 2.7, 6.4], [0, 1.15, 0], 30); }
+}
+
+renderer.render(scene, camera);
+const proj = {};
+for (const [k, v] of Object.entries(anchors)) {
+  const p = new THREE.Vector3(...v).project(camera);
+  proj[k] = [Math.round((p.x + 1) / 2 * W), Math.round((1 - p.y) / 2 * H)];
+}
+window.ANCHORS = proj;
+window.READY = true;
+</script>
+</body>
+</html>

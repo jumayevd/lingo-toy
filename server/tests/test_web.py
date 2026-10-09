@@ -148,6 +148,34 @@ def test_live_token_requires_access_and_returns_token(api, monkeypatch):
     assert ok.json() == {"token": "auth_tokens/abc", "model": "gemini-3.8-live", "api_version": "v1alpha"}
 
 
+def test_public_demo_opens_voice_sessions_within_limits(monkeypatch):
+    monkeypatch.setattr(web, "create_live_token", lambda *args: "auth_tokens/abc")
+    monkeypatch.setattr(web, "demo_limiter", web.DemoLimiter())
+    main.app.dependency_overrides[get_settings] = lambda: Settings(
+        app_access_code="letmein", public_demo=True, demo_tokens_per_ip_hour=2, demo_tokens_per_day=100)
+    try:
+        client = TestClient(main.app)
+        cfg = client.get("/api/config").json()
+        assert cfg["access_code_required"] is False and cfg["demo"] is True
+        visitor = {"X-Forwarded-For": "203.0.113.7"}
+        assert client.post("/api/live-token", headers=visitor).status_code == 200
+        assert client.post("/api/live-token", headers=visitor).status_code == 200
+        assert client.post("/api/live-token", headers=visitor).status_code == 429  # per-visitor limit
+        assert client.post("/api/live-token", headers={"X-Forwarded-For": "198.51.100.1"}).status_code == 200
+        # the code still skips the limits, and the server pipeline still needs it
+        assert client.post("/api/live-token", headers={**visitor, "X-Access-Code": "letmein"}).status_code == 200
+        assert client.post("/api/turn", json={"text": "hi"}).status_code == 401
+    finally:
+        main.app.dependency_overrides.clear()
+
+
+def test_demo_limiter_daily_cap_and_window():
+    lim = web.DemoLimiter()
+    assert lim.allow("a", 5, 2, now=0) and lim.allow("b", 5, 2, now=1)
+    assert not lim.allow("c", 5, 2, now=2)  # daily cap reached
+    assert lim.allow("c", 5, 2, now=86402)  # a day later
+
+
 def test_live_token_errors_are_reported(api, monkeypatch):
     client, _ = api()
 

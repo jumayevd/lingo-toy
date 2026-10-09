@@ -18,9 +18,11 @@ import binascii
 import hmac
 import json
 import logging
+import time
+from collections import deque
 from typing import Literal
 
-from fastapi import APIRouter, Depends, Header, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
@@ -96,6 +98,55 @@ def require_access(
     return settings
 
 
+class DemoLimiter:
+    """Sliding-window limits for voice sessions opened without the access code (public demo)."""
+
+    def __init__(self) -> None:
+        self.by_ip: dict[str, deque[float]] = {}
+        self.all: deque[float] = deque()
+
+    def allow(self, ip: str, per_ip_hour: int, per_day: int, now: float | None = None) -> bool:
+        now = time.monotonic() if now is None else now
+        while self.all and now - self.all[0] > 86400:
+            self.all.popleft()
+        hits = self.by_ip.setdefault(ip, deque())
+        while hits and now - hits[0] > 3600:
+            hits.popleft()
+        if len(hits) >= per_ip_hour or len(self.all) >= per_day:
+            return False
+        hits.append(now)
+        self.all.append(now)
+        if len(self.by_ip) > 10000:  # forget idle visitors
+            self.by_ip = {k: v for k, v in self.by_ip.items() if v}
+        return True
+
+
+demo_limiter = DemoLimiter()
+
+
+def client_ip(request: Request) -> str:
+    forwarded = request.headers.get("x-forwarded-for", "")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    return request.headers.get("x-real-ip") or (request.client.host if request.client else "unknown")
+
+
+def require_live_access(
+    request: Request,
+    x_access_code: str | None = Header(default=None),
+    settings: Settings = Depends(get_settings),
+) -> Settings:
+    """Voice sessions: the access code, or (public demo) a rate-limited session without it."""
+    expected = settings.app_access_code
+    if not expected or hmac.compare_digest((x_access_code or "").encode(), expected.encode()):
+        return settings
+    if not settings.public_demo:
+        raise HTTPException(status_code=401, detail="access code required")
+    if not demo_limiter.allow(client_ip(request), settings.demo_tokens_per_ip_hour, settings.demo_tokens_per_day):
+        raise HTTPException(status_code=429, detail="Demo limiti tugadi, birozdan keyin qayta urinib ko'ring.")
+    return settings
+
+
 def build_engine(settings: Settings, sink: QueueSink, history: list[Turn]) -> PipelineEngine:
     engine = PipelineEngine(
         sink,
@@ -116,7 +167,9 @@ async def web_config(settings: Settings = Depends(get_settings)) -> dict:
         "toy_name": settings.toy_name,
         "target_language": settings.target_language,
         "native_language": settings.native_language,
-        "access_code_required": bool(settings.app_access_code),
+        # In the public demo the web app's voice lessons work without the code.
+        "access_code_required": bool(settings.app_access_code) and not (settings.public_demo and settings.web_engine == "live"),
+        "demo": settings.public_demo,
         "engine": settings.web_engine,
         "songs": lessons.available_songs(),
         "vocals": lessons.available_vocals(),
@@ -172,7 +225,7 @@ def create_live_token(
 
 @router.post("/live-token")
 async def live_token(
-    req: LiveTokenRequest | None = None, settings: Settings = Depends(require_access)
+    req: LiveTokenRequest | None = None, settings: Settings = Depends(require_live_access)
 ) -> dict:
     req = req or LiveTokenRequest()
     if not lessons.is_valid(req.kind, req.id):

@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lingo Concept Video</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,600;0,700;0,800;0,900;1,600&display=block" rel="stylesheet">
+<style>
+  :root {
+    --cream: #fff7ef; --ink: #2d2118; --muted: #8a7563; --orange: #ff8a3d; --deep-orange: #f0641f;
+    --green: #33c27f; --blue: #3fa3ff; --amber: #ffb020; --navy: #0d1430;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #000; height: 100%; overflow: hidden; font-family: Nunito, "Segoe UI", system-ui, sans-serif; color: var(--ink); }
+  .emoji { font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif; }
+  #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; transform-origin: 0 0; background: var(--cream); }
+  .scene { position: absolute; inset: 0; opacity: 0; overflow: hidden; }
+  .abs { position: absolute; }
+  .center { display: flex; align-items: center; justify-content: center; }
+  svg { overflow: visible; }
+
+  /* shared */
+  .pill { position: absolute; left: 50%; top: 54px; transform: translateX(-50%); display: flex; gap: 14px; align-items: center;
+    padding: 14px 30px; border-radius: 999px; background: rgba(255,255,255,.88); box-shadow: 0 10px 30px rgba(120,60,20,.12);
+    font-size: 30px; font-weight: 800; white-space: nowrap; }
+  .pill small { font-size: 24px; font-weight: 700; color: var(--muted); }
+  .pill.dark { background: rgba(255,255,255,.1); color: #fff; box-shadow: none; border: 1.5px solid rgba(255,255,255,.18); }
+  .pill.dark small { color: rgba(255,255,255,.65); }
+
+  /* intro */
+  #intro { background: radial-gradient(circle at 30% 35%, #fff 0, #fff3e4 35%, #ffd9b3 100%); }
+  .title { font-size: 210px; font-weight: 900; letter-spacing: -6px; line-height: 1; }
+  .title span { color: var(--orange); }
+  .tag { font-size: 52px; font-weight: 800; margin-top: 18px; }
+  .tag-en { font-size: 36px; font-weight: 700; color: var(--muted); margin-top: 8px; }
+
+  /* no screen */
+  #noscreen { background: linear-gradient(160deg, #fff7ef, #ffe7cf); }
+  .big { font-size: 96px; font-weight: 900; letter-spacing: -2px; text-align: center; }
+  .big-en { font-size: 44px; font-weight: 700; color: var(--muted); text-align: center; margin-top: 10px; }
+
+  /* chat */
+  #chat { background: linear-gradient(180deg, #fff3e6 0%, #ffe4c8 70%); }
+  .room { position: absolute; inset: 0; filter: blur(3px); }
+  .table { position: absolute; left: -40px; right: -40px; top: 822px; height: 300px;
+    background: linear-gradient(180deg, #e2ad7e 0, #cf925f 18px, #b97a4a 100%); box-shadow: 0 -2px 0 #f0c79e inset; }
+  .bubble { position: absolute; background: #fff; border-radius: 40px; padding: 30px 40px 28px; box-shadow: 0 18px 50px rgba(120,60,20,.16);
+    transform-origin: var(--ox, 20%) 100%; }
+  .bubble .uz { font-size: 44px; font-weight: 800; line-height: 1.25; }
+  .bubble .uz i { font-style: normal; transition: none; }
+  .bubble .en { font-size: 28px; font-weight: 600; font-style: italic; color: var(--muted); margin-top: 10px; }
+  .bubble::after { content: ""; position: absolute; width: 44px; height: 44px; background: inherit; bottom: -16px; left: var(--tail, 70%); transform: rotate(45deg); border-radius: 6px; }
+  #b-lingo { left: 110px; top: 150px; width: 720px; --ox: 85%; --tail: 82%; }
+  #b-lingo .who, #b-learner .who { font-size: 22px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px; }
+  #b-lingo .who { color: var(--orange); }
+  #b-learner { right: 110px; top: 170px; width: 560px; background: #eaf2ff; --ox: 90%; --tail: 80%; }
+  #b-learner .who { color: #4a6fd9; }
+  .status { position: absolute; left: 50%; top: 900px; transform: translateX(-50%); display: flex; gap: 14px; align-items: center;
+    background: rgba(45,33,24,.82); color: #fff; padding: 14px 30px; border-radius: 999px; font-size: 30px; font-weight: 800; white-space: nowrap; }
+  .status .dot { width: 18px; height: 18px; border-radius: 50%; }
+  .status small { font-size: 24px; color: rgba(255,255,255,.65); font-weight: 700; }
+  .card { position: absolute; left: 1330px; top: 400px; width: 400px; padding: 34px 30px 30px; background: #fff; border-radius: 40px; text-align: center;
+    box-shadow: 0 24px 60px rgba(120,60,20,.2); }
+  .card .w { font-size: 84px; font-weight: 900; letter-spacing: -1px; line-height: 1.05; margin-top: 8px; }
+  .card .t { font-size: 40px; font-weight: 700; color: var(--muted); }
+  .counter { position: absolute; right: 56px; top: 50px; background: #fff; border-radius: 999px; padding: 12px 28px 12px 18px; display: flex; gap: 10px; align-items: center;
+    font-size: 40px; font-weight: 900; box-shadow: 0 10px 30px rgba(120,60,20,.14); }
+  .note { position: absolute; right: 50px; bottom: 40px; font-size: 22px; font-weight: 700; color: rgba(45,33,24,.55); }
+
+  /* song */
+  #song { background: linear-gradient(135deg, #5b3df5 0%, #9a46e8 45%, #ff5f9e 100%); color: #fff; }
+  .beam { position: absolute; top: -200px; width: 420px; height: 1500px; transform-origin: 50% 0;
+    background: linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,0) 80%); filter: blur(10px); }
+  .mnote { position: absolute; font-size: 64px; font-weight: 900; color: rgba(255,255,255,.75); }
+  .karaoke { position: absolute; left: 860px; top: 250px; width: 1000px; }
+  .kline { font-size: 70px; font-weight: 900; line-height: 1.15; letter-spacing: -1px; margin-top: 46px; white-space: nowrap; }
+  .kline span { display: inline-block; color: rgba(255,255,255,.45); transform-origin: 50% 80%; white-space: pre; }
+  .kline span.on { color: #ffe45c; text-shadow: 0 0 24px rgba(255,228,92,.6); }
+  .kline span.done { color: #fff; }
+  .kuz { font-size: 34px; font-weight: 700; color: rgba(255,255,255,.72); margin-top: 6px; }
+  .count { position: absolute; left: 1290px; top: 820px; display: flex; gap: 26px; }
+  .count b { width: 74px; height: 74px; border-radius: 50%; background: rgba(255,255,255,.18); display: grid; place-items: center; font-size: 40px; font-weight: 900; }
+
+  /* inside */
+  #inside { background: radial-gradient(circle at 40% 50%, #18245a 0, var(--navy) 70%); color: #fff; }
+  .grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(120,160,255,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(120,160,255,.08) 1px, transparent 1px); background-size: 48px 48px; }
+  .comp { position: absolute; width: 400px; display: flex; gap: 20px; align-items: center; padding: 18px 22px; border-radius: 26px;
+    background: rgba(255,255,255,.07); border: 1.5px solid rgba(140,180,255,.35); backdrop-filter: blur(4px); }
+  .comp .ic { width: 76px; height: 76px; flex: none; border-radius: 20px; background: rgba(140,180,255,.14); display: grid; place-items: center; }
+  .comp b { display: block; font-size: 32px; font-weight: 900; line-height: 1.1; }
+  .comp span { display: block; font-size: 21px; font-weight: 700; color: #a9bcff; margin-top: 4px; }
+  .cloud { position: absolute; left: 1430px; top: 90px; width: 440px; height: 250px; }
+  .cloud .lbl { position: absolute; left: 0; right: 0; top: 92px; text-align: center; color: var(--navy); }
+  .cloud .lbl b { display: block; font-size: 40px; font-weight: 900; }
+  .cloud .lbl span { font-size: 24px; font-weight: 800; color: #4b5c99; }
+  .speed { position: absolute; left: 1470px; top: 360px; width: 360px; text-align: center; font-size: 26px; font-weight: 800; color: #b8c7ff; }
+  .speed b { color: #7dffb5; }
+
+  /* learn */
+  #learn { background: linear-gradient(160deg, #fff7ef, #ffe9d6); }
+  .tiles { position: absolute; left: 100px; top: 220px; width: 1060px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 26px; }
+  .tile { background: #fff; border-radius: 32px; padding: 26px 16px 20px; text-align: center; box-shadow: 0 14px 34px rgba(120,60,20,.1); }
+  .tile .e { font-size: 76px; line-height: 1.1; }
+  .tile .n { font-size: 27px; font-weight: 900; margin-top: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tile .s { margin-top: 8px; font-size: 30px; letter-spacing: 4px; color: #e8dccf; }
+  .tile .s i { font-style: normal; display: inline-block; }
+  .chips { position: absolute; left: 100px; top: 780px; display: flex; gap: 16px; }
+  .chip { background: #fff; border-radius: 999px; padding: 14px 24px; font-size: 27px; font-weight: 800; box-shadow: 0 10px 26px rgba(120,60,20,.1); white-space: nowrap; }
+  .chip small { color: var(--muted); font-size: 21px; font-weight: 700; }
+  .phone { position: absolute; left: 1300px; top: 110px; width: 430px; height: 880px; border-radius: 64px; background: #1b1512; padding: 16px;
+    box-shadow: 0 40px 80px rgba(80,40,10,.3), 0 0 0 3px #3a2f28 inset; }
+  .phone .scr { width: 100%; height: 100%; border-radius: 50px; overflow: hidden; background: var(--cream) center top / cover no-repeat; }
+  .phone-cap { position: absolute; left: 1300px; width: 430px; top: 1004px; text-align: center; font-size: 26px; font-weight: 800; color: var(--muted); }
+
+  /* outro */
+  #outro { background: radial-gradient(circle at 30% 45%, #fff 0, #fff1e1 40%, #ffcf9f 100%); }
+  .ochips { display: flex; gap: 18px; margin-top: 44px; }
+  .ochips .chip { font-size: 32px; }
+
+  /* player chrome (preview only) */
+  #play { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(0,0,0,.45); color: #fff; font-size: 28px; font-weight: 800; cursor: pointer; z-index: 5; }
+  #play div { background: var(--orange); padding: 26px 46px; border-radius: 999px; box-shadow: 0 10px 40px rgba(0,0,0,.4); }
+  body.capture #play { display: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- 1. Intro -->
+  <section class="scene" id="intro">
+    <div class="abs" id="intro-toy" style="left:180px; top:150px; width:720px; height:720px"></div>
+    <div class="abs" id="intro-text" style="left:880px; top:330px">
+      <div class="title">Lingo<span>.</span></div>
+      <div class="tag">Gaplashib o'rganiladigan ingliz tili</div>
+      <div class="tag-en">English you learn by talking</div>
+    </div>
+  </section>
+
+  <!-- 2. No screen -->
+  <section class="scene" id="noscreen">
+    <svg class="abs" id="ns-art" width="1920" height="620" viewBox="0 0 1920 620" style="left:0; top:60px">
+      <g id="ns-phone" transform="translate(960 300)">
+        <rect x="-110" y="-200" width="220" height="400" rx="34" fill="#2d2118"/>
+        <rect x="-96" y="-184" width="192" height="368" rx="24" fill="#6fb6ff"/>
+        <rect x="-70" y="-150" width="140" height="24" rx="12" fill="#fff" opacity=".7"/>
+        <rect x="-70" y="-110" width="100" height="24" rx="12" fill="#fff" opacity=".5"/>
+        <rect x="-70" y="-60" width="140" height="110" rx="18" fill="#fff" opacity=".35"/>
+        <g id="ns-x" stroke="#ff4d5e" stroke-width="26" stroke-linecap="round">
+          <path id="ns-x1" d="M-150 -150 L150 150" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+          <path id="ns-x2" d="M150 -150 L-150 150" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+        </g>
+      </g>
+      <g id="ns-waves" transform="translate(960 300)" fill="none" stroke="#ff8a3d" stroke-linecap="round"></g>
+    </svg>
+    <div class="abs" id="ns-toy" style="left:805px; top:130px; width:310px; height:341px"></div>
+    <div class="abs" style="left:0; right:0; top:700px">
+      <div class="big" id="ns-t1">Ilova shart emas. <span style="color:var(--orange)">Faqat suhbat.</span></div>
+      <div class="big-en" id="ns-t2">No apps, no scrolling. Just talk.</div>
+    </div>
+  </section>
+
+  <!-- 3. Conversation -->
+  <section class="scene" id="chat">
+    <div class="room">
+      <svg class="abs" width="1920" height="900" style="left:0; top:0">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe3ff"/><stop offset="1" stop-color="#fff2dc"/></linearGradient>
+        </defs>
+        <rect x="120" y="110" width="430" height="540" rx="30" fill="#fff" opacity=".9"/>
+        <rect x="140" y="130" width="390" height="500" rx="20" fill="url(#sky)"/>
+        <circle cx="440" cy="250" r="56" fill="#fff6c9"/>
+        <rect x="330" y="130" width="12" height="500" fill="#fff"/><rect x="140" y="370" width="390" height="12" fill="#fff"/>
+        <rect x="1340" y="300" width="420" height="16" rx="8" fill="#d79a68"/>
+        <rect x="1380" y="210" width="40" height="90" rx="6" fill="#7fb0ff"/><rect x="1426" y="190" width="34" height="110" rx="6" fill="#ff8a8a"/><rect x="1466" y="225" width="30" height="75" rx="6" fill="#ffd36b"/>
+        <path d="M1620 300 h90 l-12 -70 h-66 Z" fill="#e98b5a"/>
+        <path d="M1665 230 c-40 -60 -10 -110 0 -120 c10 10 40 60 0 120 M1665 230 c-60 -30 -80 -70 -70 -90 c20 0 60 30 70 90 M1665 230 c60 -30 80 -70 70 -90 c-20 0 -60 30 -70 90" fill="#4cb87c"/>
+      </svg>
+    </div>
+    <div class="table"></div>
+    <div class="abs" id="chat-toy" style="left:670px; top:281px; width:580px; height:638px"></div>
+    <svg class="abs" id="hand" width="560" height="160" style="display:none" viewBox="0 0 560 160" style="left:0; top:0">
+      <rect x="330" y="20" width="260" height="118" rx="30" fill="#5468ff"/>
+      <rect x="318" y="14" width="40" height="130" rx="16" fill="#7b8cff"/>
+      <rect x="150" y="28" width="200" height="104" rx="48" fill="#f2bf98"/>
+      <rect x="0" y="22" width="210" height="40" rx="20" fill="#f6c9a5"/>
+      <rect x="6" y="28" width="30" height="28" rx="12" fill="#fde3cf"/>
+      <path d="M150 70 c20 -6 34 -6 50 0 M150 96 c22 -6 36 -6 54 0" stroke="#d99a72" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <ellipse cx="225" cy="128" rx="60" ry="18" fill="#eab08a"/>
+    </svg>
+    <div class="bubble" id="b-lingo"><div class="who">Lingo</div><div class="uz"></div><div class="en"></div></div>
+    <div class="bubble" id="b-learner"><div class="who">Siz · You</div><div class="uz"></div><div class="en"></div></div>
+    <div class="card" id="card">
+      <svg width="180" height="180" viewBox="0 0 100 100">
+        <path d="M50 30 C 30 14, 6 26, 10 52 C 13 76, 32 94, 50 86 C 68 94, 87 76, 90 52 C 94 26, 70 14, 50 30 Z" fill="#ff4d4d"/>
+        <path d="M30 40 c-6 6 -8 14 -6 22" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".6"/>
+        <path d="M50 30 c0 -8 2 -16 8 -22" stroke="#7a4a2a" stroke-width="5" stroke-linecap="round" fill="none"/>
+        <path d="M56 16 c8 -10 22 -10 28 -4 c-8 8 -20 10 -28 4 Z" fill="#33c27f"/>
+      </svg>
+      <div class="w">apple</div>
+      <div class="t">olma</div>
+    </div>
+    <div class="counter" id="counter"><svg width="46" height="46" viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6Z" fill="#ffc531"/></svg><span id="count">0</span></div>
+    <svg class="abs" id="star-fx" width="1920" height="1080" viewBox="0 0 1920 1080" style="left:0; top:0; pointer-events:none"></svg>
+    <div class="status" id="status"><span class="dot" id="st-dot"></span><span id="st-text"></span><small id="st-en"></small></div>
+    <div class="pill" id="chat-pill" style="top:40px; display:none"></div>
+    <div class="note">Lingo ovozi — haqiqiy sun'iy intellekt · Real AI voice · concept design</div>
+  </section>
+
+  <!-- 4. Song -->
+  <section class="scene" id="song">
+    <div class="beam" id="beam1" style="left:300px"></div>
+    <div class="beam" id="beam2" style="left:1300px"></div>
+    <div id="notes"></div>
+    <div class="abs" id="song-toy" style="left:170px; top:330px; width:600px; height:660px"></div>
+    <div class="pill dark" style="left:1360px; top:110px">🎵 Yummy fruits <small>· Lingo kuylaydi, keyin siz</small></div>
+    <div class="karaoke" id="karaoke"></div>
+    <div class="count" id="count-in"><b>1</b><b>2</b><b>3</b><b>4</b></div>
+    <svg class="abs" id="fruits" width="1920" height="1080" style="left:0; top:0"></svg>
+  </section>
+
+  <!-- 5. Inside -->
+  <section class="scene" id="inside">
+    <div class="grid"></div>
+    <div class="pill dark" id="in-pill">Ichida nima bor? <small>· What's inside</small></div>
+    <img class="abs" id="in-toy" src="build/3d/exploded.png" alt="" style="left:560px; top:100px; width:700px; height:900px">
+    <svg class="abs" id="in-lines" width="1920" height="1080" viewBox="0 0 1920 1080" style="left:0; top:0"></svg>
+    <div id="comps"></div>
+    <div class="cloud" id="cloud">
+      <svg width="440" height="250" viewBox="0 0 440 250"><path d="M90 220 C 30 220, 10 160, 60 130 C 50 70, 120 40, 170 70 C 200 10, 300 10, 320 80 C 390 70, 430 140, 380 180 C 400 220, 360 225, 340 220 Z" fill="#fff"/></svg>
+      <div class="lbl"><b>Gemini Live</b><span>sun'iy intellekt · AI</span></div>
+    </div>
+    <div class="speed" id="speed" style="width:330px">Ovozdan ovozga: <b>&lt; 1 soniya</b><br><span style="font-size:22px; color:#8fa2e6">voice-to-voice, under a second</span></div>
+  </section>
+
+  <!-- 6. Learn -->
+  <section class="scene" id="learn">
+    <div class="pill" style="left:630px">📚 8 ta mavzu, har kuni dars <small>· 8 units, a lesson a day</small></div>
+    <div class="tiles" id="tiles"></div>
+    <div class="chips" id="lchips">
+      <div class="chip">🎵 Har mavzuda qo'shiq <small>· songs</small></div>
+      <div class="chip">🔁 Takrorlash <small>· review</small></div>
+      <div class="chip">🔥 Kunlik seriya <small>· streaks</small></div>
+    </div>
+    <div class="phone" id="phone"><div class="scr" id="scr"></div></div>
+    <div class="phone-cap" id="phone-cap">+ Android ilova · companion app</div>
+  </section>
+
+  <!-- 7. Outro -->
+  <section class="scene" id="outro">
+    <div class="abs" id="out-toy" style="left:110px; top:130px; width:760px; height:760px"></div>
+    <div class="abs" id="out-text" style="left:840px; top:300px">
+      <div class="title">Lingo<span>.</span></div>
+      <div class="tag">Ingliz tilini gaplashib o'rganing</div>
+      <div class="tag-en">Learn English just by talking</div>
+      <div class="ochips">
+        <div class="chip">🗣 Jonli suhbat</div>
+        <div class="chip">🎵 Qo'shiqlar</div>
+        <div class="chip">⭐ Har kuni dars</div>
+      </div>
+    </div>
+  </section>
+  <div class="abs" id="fade" style="inset:0; background:var(--cream); pointer-events:none"></div>
+</div>
+<div id="play"><div>▶ Videoni ko'rish · Play</div></div>
+<audio id="audio" src="build/audio.mp3" preload="auto"></audio>
+
+<script src="build/timeline.js"></script>
+<script>
+const TL = window.TL, S = TL.scenes, E = TL.events;
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const eo = (k) => 1 - Math.pow(1 - k, 3);
+const eio = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+const back = (k) => { const c = 1.70158, c3 = c + 1; return 1 + c3 * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
+function rand(seed) { let s = seed; return () => ((s = (s * 16807) % 2147483647) / 2147483647); }
+const mouthAt = (t) => TL.mouth[Math.min(TL.mouth.length - 1, Math.max(0, Math.round(t * TL.fps)))] || 0;
+const css = (el, o) => { for (const k in o) el.style[k] = o[k]; };
+
+// ---------- the robot (3D renders: build/sprites from render3d.mjs --sprites, build/3d/hero.png) ----------
+const LED = { idle: "#7fe9f8", listen: "#5aa9ff", think: "#ffb020", speak: "#33c27f" };
+const SPRITES = ["idle", "blink", "talk1", "talk2", "talk3", "listen", "think", "happy"];
+const robots = {};
+function robotHost(id, kind) {
+  const host = $(id);
+  const names = kind === "hero" ? ["hero"] : SPRITES;
+  host.innerHTML = `<div class="rb" style="position:absolute;inset:0;transform-origin:50% 90%">${names.map((n) =>
+    `<img data-n="${n}" src="${kind === "hero" ? "build/3d/hero.png" : `build/sprites/${n}.png`}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:none">`).join("")}</div>`;
+  robots[id] = { wrap: host.firstChild, imgs: Object.fromEntries([...host.querySelectorAll("img")].map((i) => [i.dataset.n, i])), cur: null };
+}
+[["intro-toy", "hero"], ["ns-toy", "sprite"], ["chat-toy", "sprite"], ["song-toy", "sprite"], ["out-toy", "hero"]].forEach(([id, k]) => robotHost(id, k));
+function setRobot(id, t, o = {}) {
+  const R = robots[id];
+  let name = "hero";
+  if (!R.imgs.hero) {
+    const mode = o.mode ?? "idle", m = o.mouth ?? 0;
+    const blink = ((t + (o.blinkOffset ?? 0)) % 3.6) < 0.13;
+    if (mode === "listen" || mode === "think" || mode === "happy") name = mode;
+    else if (mode === "speak" && m > 0.08) name = m < 0.35 ? "talk1" : m < 0.65 ? "talk2" : "talk3";
+    else name = blink ? "blink" : "idle";
+  }
+  if (R.cur !== name) {
+    if (R.cur) R.imgs[R.cur].style.display = "none";
+    R.imgs[name].style.display = "block";
+    R.cur = name;
+  }
+  const bob = o.bob ?? 0, squash = o.squash ?? 0, tilt = o.tilt ?? 0;
+  R.wrap.style.transform = `translateY(${-bob}px) rotate(${tilt}deg) scale(${1 + squash * 0.03}, ${1 - squash * 0.04})`;
+}
+
+// ---------- scene visibility ----------
+const ORDER = ["intro", "noscreen", "chat", "song", "inside", "learn", "outro"];
+function sceneAlpha(t, name) {
+  const i = ORDER.indexOf(name), a = S[name], b = S[ORDER[i + 1]] ?? S.end + 10;
+  const fin = i === 0 ? seg(t, 0, 0.6) : seg(t, a - 0.3, a + 0.3);
+  return fin * (1 - seg(t, b - 0.3, b + 0.3));
+}
+
+// ---------- 1. intro ----------
+function intro(t) {
+  const k = seg(t, 0.2, 1.3);
+  $("intro-toy").style.transform = `translateY(${(1 - eo(k)) * -260}px) scale(${lerp(0.7, 1, back(k))})`;
+  $("intro-toy").style.opacity = seg(t, 0.2, 0.5);
+  const land = seg(t, 1.0, 1.5);
+  const sq = land > 0 && land < 1 ? Math.sin(land * Math.PI) : 0;
+  const hue = (t * 120) % 360;
+  setRobot("intro-toy", t, { squash: sq, tilt: Math.sin(t * 1.6) * 1.5 * seg(t, 1.6, 2.4) });
+  const tx = $("intro-text");
+  tx.style.opacity = seg(t, 1.3, 1.9);
+  tx.style.transform = `translateX(${(1 - eo(seg(t, 1.3, 2.1))) * 60}px)`;
+  tx.children[1].style.opacity = seg(t, 2.0, 2.6); tx.children[2].style.opacity = seg(t, 2.4, 3.0);
+}
+
+// ---------- 2. no screen ----------
+function noscreen(t) {
+  const a = S.noscreen, l = t - a;
+  const ph = $("ns-phone");
+  const shrink = eio(seg(l, 1.6, 2.3));
+  ph.setAttribute("transform", `translate(960 300) scale(${lerp(1, 0.2, shrink)}) rotate(${shrink * -20})`);
+  ph.style.opacity = 1 - shrink;
+  $("ns-x1").setAttribute("stroke-dashoffset", 1 - eo(seg(l, 0.5, 0.85)));
+  $("ns-x2").setAttribute("stroke-dashoffset", 1 - eo(seg(l, 0.75, 1.1)));
+  const tk = seg(l, 1.9, 2.6);
+  $("ns-toy").style.opacity = tk;
+  $("ns-toy").style.transform = `scale(${lerp(0.5, 1, back(tk))})`;
+  const w = $("ns-waves");
+  if (!w.childElementCount) w.innerHTML = [0, 1, 2, 3].map(() => `<circle r="10"/>`).join("");
+  [...w.children].forEach((c, i) => {
+    const k = ((l * 0.7 + i / 4) % 1);
+    c.setAttribute("r", 170 + k * 160); c.setAttribute("stroke-width", 10 * (1 - k));
+    c.setAttribute("opacity", seg(l, 2.2, 2.8) * (1 - k) * 0.6);
+  });
+  setRobot("ns-toy", t, { mode: "speak", mouth: seg(l, 2.3, 2.6) * (0.45 + 0.4 * Math.sin(t * 11)) });
+  $("ns-t1").style.opacity = seg(l, 0.3, 0.8);
+  $("ns-t1").style.transform = `translateY(${(1 - eo(seg(l, 0.3, 0.9))) * 30}px)`;
+  $("ns-t2").style.opacity = seg(l, 0.9, 1.4);
+}
+
+// ---------- 3. conversation ----------
+const lines = TL.lines;
+function lineState(t, who) {
+  const ls = lines.filter((x) => x.who === who);
+  let cur = null;
+  for (let i = 0; i < ls.length; i++) {
+    const next = ls[i + 1];
+    const hold = who === "learner" ? ls[i].end + 1.6 : next ? next.start - 0.1 : S.song;
+    if (t >= ls[i].start - 0.15 && t < hold) cur = { ...ls[i], hold };
+  }
+  return cur;
+}
+const bubbleCache = {};
+function bubble(el, t, ln) {
+  if (!ln) { el.style.opacity = 0; return; }
+  if (bubbleCache[el.id] !== ln.id) {
+    bubbleCache[el.id] = ln.id;
+    el.querySelector(".uz").innerHTML = ln.uz.split(" ").map((w) => `<i>${w}</i>`).join(" ");
+    el.querySelector(".en").textContent = ln.en;
+  }
+  const k = seg(t, ln.start - 0.15, ln.start + 0.25);
+  const out = seg(t, ln.hold - 0.3, ln.hold);
+  el.style.opacity = eo(k) * (1 - out);
+  el.style.transform = `scale(${lerp(0.85, 1, back(k))}) translateY(${out * -20}px)`;
+  const words = el.querySelectorAll(".uz i"), n = words.length, d = ln.end - ln.start;
+  words.forEach((w, i) => { w.style.opacity = t >= ln.start + (i / n) * d * 0.92 ? 1 : 0.22; });
+}
+function chatState(t) {
+  const L = (id) => lines.find((x) => x.id === id);
+  const u1 = L("u1"), u2 = L("u2"), l1 = L("l1"), l2 = L("l2"), l3 = L("l3"), l4 = L("l4");
+  if (t >= E.tap1 && t < u1.end) return "listen";
+  if (t >= u1.end && t < l1.start) return "think";
+  if (t >= l1.start && t < l2.end) return "speak";
+  if (t >= E.tap2 && t < u2.end) return "listen";
+  if (t >= u2.end && t < l3.start) return "think";
+  if (t >= l3.start && t < l4.end) return "speak";
+  return "idle";
+}
+const ST = { idle: ["Kutyapti", "· ready"], listen: ["Tinglayapti", "· listening"], think: ["O'ylayapti", "· thinking"], speak: ["Gapiryapti", "· speaking"] };
+let fxBuilt = false;
+function chat(t) {
+  const a = S.chat;
+  const state = chatState(t);
+  const m = mouthAt(t);
+  const u1 = lines.find((x) => x.id === "u1"), u2 = lines.find((x) => x.id === "u2");
+  const happy = t >= E.star - 0.1 && t < E.star + 1.3;
+  setRobot("chat-toy", t, {
+    mode: happy ? "happy" : state, mouth: state === "speak" ? m : 0,
+    bob: state === "speak" ? m * 6 : Math.sin(t * 2) * 2, tilt: state === "listen" ? 2 : state === "think" ? -2 : 0,
+  });
+  bubble($("b-lingo"), t, lineState(t, "lingo"));
+  bubble($("b-learner"), t, lineState(t, "learner"));
+  const sd = $("st-dot"), [s1, s2] = ST[state];
+  if ($("st-text").textContent !== s1) { $("st-text").textContent = s1; $("st-en").textContent = s2; }
+  sd.style.background = LED[state];
+  sd.style.boxShadow = `0 0 16px ${LED[state]}`;
+  $("status").style.opacity = seg(t, a + 0.4, a + 0.9);
+  // word card
+  const card = $("card"), ck = seg(t, E.card, E.card + 0.5), cout = seg(t, S.song - 2.4, S.song - 1.9);
+  card.style.opacity = ck * (1 - cout);
+  card.style.transform = `scale(${lerp(0.6, 1, back(ck))}) rotate(${(1 - ck) * 8 + Math.sin(t * 1.6) * 1.2}deg) translateY(${cout * 40}px)`;
+  // star
+  const fx = $("star-fx");
+  if (!fxBuilt) {
+    fxBuilt = true;
+    const r = rand(11);
+    let h = `<g id="confetti">`;
+    for (let i = 0; i < 26; i++) {
+      const ang = r() * Math.PI * 2, dist = 140 + r() * 220, col = ["#ffc531", "#ff8a3d", "#33c27f", "#3fa3ff", "#ff5d7a"][i % 5];
+      h += `<rect data-a="${ang}" data-d="${dist}" data-s="${r() * 360}" width="16" height="10" rx="3" fill="${col}"/>`;
+    }
+    h += `</g><path id="bigstar" d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6Z" fill="#ffc531" stroke="#ff9f1a" stroke-width=".8"/>`;
+    fx.innerHTML = h;
+  }
+  const sk = t - E.star;
+  const cx = 960, cy = 300;
+  [...$("confetti").children].forEach((c) => {
+    const ang = +c.dataset.a, dist = +c.dataset.d, k = clamp(sk / 1.1);
+    const x = cx + Math.cos(ang) * dist * eo(k), y = cy + Math.sin(ang) * dist * eo(k) + 160 * k * k;
+    c.setAttribute("transform", `translate(${x} ${y}) rotate(${+c.dataset.s + sk * 400})`);
+    c.setAttribute("opacity", sk > 0 ? 1 - seg(sk, 0.7, 1.2) : 0);
+  });
+  const fly = eio(seg(sk, 1.0, 1.8)), grow = back(seg(sk, 0, 0.45));
+  const sx = lerp(cx, 1808, fly), sy = lerp(cy, 76, fly), sc = lerp(9 * grow, 1.6, fly);
+  $("bigstar").setAttribute("transform", `translate(${sx} ${sy}) scale(${sc}) rotate(${(1 - fly) * Math.sin(sk * 6) * 8}) translate(-12 -12)`);
+  $("bigstar").setAttribute("opacity", sk > 0 && sk < 1.85 ? 1 : 0);
+  $("count").textContent = sk >= 1.8 ? "1" : "0";
+  const bump = sk >= 1.8 ? 1 - seg(sk, 1.8, 2.2) : 0;
+  $("counter").style.transform = `scale(${1 + bump * 0.25})`;
+  $("counter").style.opacity = seg(t, a + 0.5, a + 1.0);
+}
+
+// ---------- 4. song ----------
+const SG = TL.song;
+let songBuilt = false;
+function song(t) {
+  if (!songBuilt) {
+    songBuilt = true;
+    $("karaoke").innerHTML = SG.lines.map((l, i) => `<div class="kline" id="kl${i}"></div><div class="kuz">${l.uz}</div>`).join("");
+    SG.syllables.forEach((s, i) => { const sp = document.createElement("span"); sp.id = `sy${i}`; sp.textContent = s.text; $(`kl${s.line}`).appendChild(sp); });
+    const r = rand(5);
+    $("notes").innerHTML = Array.from({ length: 16 }, (_, i) => `<div class="mnote" data-x="${r() * 1900}" data-o="${r()}" data-s="${0.5 + r() * 0.6}">${["♪", "♫", "♩", "♬"][i % 4]}</div>`).join("");
+    $("fruits").innerHTML = [
+      [140, 160, `<circle r="40" fill="#ff4d4d"/><path d="M0 -40 c0 -10 4 -18 10 -22" stroke="#7a4a2a" stroke-width="6" fill="none"/><path d="M6 -52 c10 -12 26 -10 30 -4 c-10 10 -22 10 -30 4Z" fill="#33c27f"/>`],
+      [1780, 930, `<circle r="40" fill="#ff9d2e"/><circle r="40" fill="none" stroke="#f08a1a" stroke-width="3" stroke-dasharray="2 8"/><path d="M-2 -38 c6 -12 18 -14 24 -10 c-6 10 -16 12 -24 10Z" fill="#33c27f"/>`],
+      [120, 900, `<path d="M-50 -10 C -30 40, 40 40, 60 -20 C 40 10, -20 14, -50 -10 Z" fill="#ffd93b" stroke="#e8b81a" stroke-width="4"/>`],
+      [1830, 200, `<circle cx="-14" cy="0" r="14" fill="#9b59d0"/><circle cx="14" cy="0" r="14" fill="#9b59d0"/><circle cx="0" cy="22" r="14" fill="#8a48c0"/><circle cx="0" cy="-22" r="14" fill="#a96ad8"/>`],
+    ].map(([x, y, g], i) => `<g data-x="${x}" data-y="${y}" data-i="${i}">${g}</g>`).join("");
+  }
+  const spb = SG.spb, beatPos = (t - SG.start) / spb;
+  const ph = ((beatPos % 1) + 1) % 1, hit = t > SG.start ? Math.pow(1 - ph, 3) : 0;
+  $("beam1").style.transform = `rotate(${Math.sin(t * 0.9) * 14 + 8}deg)`;
+  $("beam2").style.transform = `rotate(${Math.sin(t * 0.8 + 2) * 14 - 8}deg)`;
+  [...$("notes").children].forEach((n) => {
+    const y = 1150 - (((t * 140 * +n.dataset.s) + +n.dataset.o * 1300) % 1300);
+    n.style.transform = `translate(${+n.dataset.x + Math.sin(t * 2 + +n.dataset.o * 6) * 30}px, ${y}px) rotate(${Math.sin(t * 3 + +n.dataset.o * 9) * 15}deg)`;
+    n.style.opacity = 0.35 + 0.4 * +n.dataset.o;
+  });
+  [...$("fruits").children].forEach((g) => {
+    const i = +g.dataset.i, b = t > SG.start ? Math.pow(1 - (((beatPos + i * 0.5) % 1 + 1) % 1), 2) : 0;
+    g.setAttribute("transform", `translate(${g.dataset.x} ${+g.dataset.y - b * 26}) rotate(${Math.sin(t * 2 + i) * 12}) scale(${1 + b * 0.08})`);
+  });
+  const singing = t > SG.syllables[0].start - 0.1;
+  setRobot("song-toy", t, { mode: singing ? "speak" : "happy", mouth: mouthAt(t), bob: hit * 22, squash: hit * 0.8, tilt: Math.sin(beatPos * Math.PI / 2) * 5 * (singing ? 1 : 0.4) });
+  SG.syllables.forEach((s, i) => {
+    const sp = $(`sy${i}`), on = t >= s.start && t < s.end, done = t >= s.end;
+    sp.className = on ? "on" : done ? "done" : "";
+    sp.style.transform = on ? `scale(${1 + 0.12 * (1 - seg(t, s.start, s.start + 0.25))}) translateY(${-6 * (1 - seg(t, s.start, s.start + 0.2))}px)` : "";
+  });
+  const ci = $("count-in");
+  ci.style.opacity = t < SG.syllables[0].start + 0.2 ? 1 : 1 - seg(t, SG.syllables[0].start + 0.2, SG.syllables[0].start + 0.6);
+  [...ci.children].forEach((b, i) => {
+    const on = beatPos >= i && beatPos < 4;
+    b.style.background = on ? "#ffe45c" : "rgba(255,255,255,.18)";
+    b.style.color = on ? "#5b3df5" : "#fff";
+    b.style.transform = on && beatPos < i + 1 ? `scale(${1 + 0.25 * (1 - (beatPos - i))})` : "scale(1)";
+  });
+  $("karaoke").style.transform = `translateY(${(1 - eo(seg(t, S.song, S.song + 0.8))) * 40}px)`;
+}
+
+// ---------- 5. inside ----------
+const COMPS = [ // name, detail, anchor on the exploded render, card position, icon
+  ["Do'ppi", "lifts off", [1025, 300], [70, 170], "cap"],
+  ["Mikrofon", "INMP441 · in the bezel", [942, 445], [70, 330], "mic"],
+  ["Karnay", "speaker · right ear pod", [814, 494], [70, 490], "spk"],
+  ["Wi-Fi", "upper torso", [883, 636], [70, 650], "wifi"],
+  ["Batareya", "low in the body · USB-C", [874, 730], [70, 810], "bat"],
+  ["Yuz ekrani", "face screen", [1101, 522], [1260, 470], "face"],
+  ["Miya", "ESP32-S3 brain", [942, 668], [1260, 640], "chip"],
+];
+const ICONS = {
+  mic: `<rect x="-9" y="-20" width="18" height="28" rx="9" fill="#9fc0ff"/><path d="M-16 -2 a16 16 0 0 0 32 0 M0 14 v8 M-8 22 h16" stroke="#9fc0ff" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+  chip: `<rect x="-18" y="-18" width="36" height="36" rx="6" fill="#9fc0ff"/>${[-12, -4, 4, 12].map((v) => `<path d="M${v} -24 v6 M${v} 18 v6 M-24 ${v} h6 M18 ${v} h6" stroke="#9fc0ff" stroke-width="3"/>`).join("")}<text y="5" text-anchor="middle" font-size="12" font-weight="900" fill="#0d1430">S3</text>`,
+  spk: `<circle r="20" fill="none" stroke="#9fc0ff" stroke-width="4"/><circle r="9" fill="#9fc0ff"/><path d="M26 -14 q8 14 0 28" stroke="#9fc0ff" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+  btn: `<circle r="20" fill="#ff8a3d"/><circle r="12" fill="#ffb26b"/>`,
+  bat: `<rect x="-22" y="-12" width="40" height="24" rx="5" fill="none" stroke="#9fc0ff" stroke-width="4"/><rect x="-17" y="-7" width="22" height="14" rx="2" fill="#7dffb5"/><rect x="20" y="-5" width="5" height="10" rx="2" fill="#9fc0ff"/>`,
+  cap: `<rect x="-24" y="-14" width="48" height="26" rx="6" fill="#9fc0ff"/><path d="M-20 0 l6 -6 l6 6 l6 -6 l6 6 l6 -6 l6 6" stroke="#0d1430" stroke-width="3" fill="none"/>`,
+  face: `<rect x="-24" y="-17" width="48" height="34" rx="9" fill="#0d1430" stroke="#9fc0ff" stroke-width="3"/><circle cx="-9" cy="-2" r="5" fill="#7fe9f8"/><circle cx="9" cy="-2" r="5" fill="#7fe9f8"/><path d="M-5 8 q5 4 10 0" stroke="#ff8fb0" stroke-width="3" fill="none"/>`,
+  wifi: `<path d="M-20 -4 q20 -18 40 0 M-13 3 q13 -11 26 0 M-6 10 q6 -5 12 0" stroke="#9fc0ff" stroke-width="4" fill="none" stroke-linecap="round"/><circle cy="15" r="3" fill="#9fc0ff"/>`,
+};
+let insideBuilt = false;
+function inside(t) {
+  const a = S.inside, l = t - a;
+  if (!insideBuilt) {
+    insideBuilt = true;
+    $("comps").innerHTML = COMPS.map(([n, s, , [x, y], ic], i) => `<div class="comp" id="cp${i}" style="left:${x}px; top:${y}px"><div class="ic"><svg width="60" height="60" viewBox="-30 -30 60 60">${ICONS[ic]}</svg></div><div><b>${n}</b><span>${s}</span></div></div>`).join("");
+    $("in-lines").innerHTML = COMPS.map(([, , [ax, ay], [x, y]], i) => {
+      const ex = x < 700 ? x + 400 : x, ey = y + 50;
+      return `<path id="ln${i}" d="M${ex} ${ey} C ${(ex + ax) / 2} ${ey}, ${(ex + ax) / 2} ${ay}, ${ax} ${ay}" pathLength="1" stroke-dasharray="1" fill="none" stroke="#8fb0ff" stroke-width="3"/><circle id="an${i}" cx="${ax}" cy="${ay}" r="9" fill="#7dffb5"/>`;
+    }).join("") + `<path id="link" d="M1660 690 C 1850 690, 1880 470, 1790 330" fill="none" stroke="#7dffb5" stroke-width="4" stroke-dasharray="14 12"/>${[0, 1, 2, 3].map((i) => `<circle id="pk${i}" r="9" fill="#7dffb5"/>`).join("")}`;
+  }
+  $("in-toy").style.opacity = seg(l, 0.1, 0.6);
+  $("in-toy").style.transform = `scale(${lerp(1.06, 1, eo(seg(l, 0, 1.2)))}) translateY(${Math.sin(t * 1.2) * 4}px)`;
+  COMPS.forEach((_, i) => {
+    const k = seg(l, 1.0 + i * 0.5, 1.0 + i * 0.5 + 0.45);
+    const el = $(`cp${i}`);
+    el.style.opacity = eo(k);
+    el.style.transform = `translateX(${(1 - eo(k)) * (COMPS[i][3][0] < 700 ? -40 : 40)}px)`;
+    $(`ln${i}`).setAttribute("stroke-dashoffset", 1 - eo(seg(l, 1.0 + i * 0.5, 1.0 + i * 0.5 + 0.6)));
+    const an = $(`an${i}`);
+    an.setAttribute("opacity", seg(l, 1.4 + i * 0.5, 1.6 + i * 0.5));
+    an.setAttribute("r", 7 + 3 * Math.sin(t * 5 + i));
+  });
+  const ck = seg(t, E.cloud - 0.2, E.cloud + 0.5);
+  $("cloud").style.opacity = ck;
+  $("cloud").style.transform = `scale(${lerp(0.7, 1, back(ck))}) translateY(${Math.sin(t * 1.4) * 6}px)`;
+  const link = $("link");
+  link.style.opacity = seg(t, E.cloud, E.cloud + 0.5);
+  link.setAttribute("stroke-dashoffset", -t * 60);
+  const len = link.getTotalLength();
+  for (let i = 0; i < 4; i++) {
+    const up = i % 2 === 0, k = ((t * 0.55 + i * 0.25) % 1), p = link.getPointAtLength((up ? k : 1 - k) * len);
+    const c = $(`pk${i}`);
+    c.setAttribute("cx", p.x); c.setAttribute("cy", p.y);
+    c.setAttribute("fill", up ? "#7dffb5" : "#ffb26b");
+    c.setAttribute("opacity", seg(t, E.cloud + 0.4, E.cloud + 0.8) * Math.sin(k * Math.PI));
+  }
+  $("speed").style.opacity = seg(t, E.cloud + 0.8, E.cloud + 1.4);
+  $("in-pill").style.opacity = seg(l, 0.2, 0.7);
+}
+
+// ---------- 6. learn ----------
+const UNITS = [["👋", "Salomlashish"], ["🎨", "Ranglar"], ["🍎", "Mevalar"], ["🔢", "Sonlar"], ["🐾", "Hayvonlar"], ["👨‍👩‍👧", "Oila"], ["🍞", "Ovqatlar"], ["📅", "Hafta kunlari"]];
+let learnBuilt = false;
+function learn(t) {
+  const a = S.learn, l = t - a;
+  if (!learnBuilt) {
+    learnBuilt = true;
+    $("tiles").innerHTML = UNITS.map(([e, n], i) => `<div class="tile" id="tl${i}"><div class="e emoji">${e}</div><div class="n">${n}</div><div class="s">${[0, 1, 2].map((j) => `<i id="ts${i}_${j}">★</i>`).join("")}</div></div>`).join("");
+    $("scr").style.backgroundImage = "url(build/app.png)";
+  }
+  UNITS.forEach((_, i) => {
+    const k = seg(l, 0.6 + i * 0.16, 1.05 + i * 0.16), el = $(`tl${i}`);
+    el.style.opacity = eo(k);
+    el.style.transform = `translateY(${(1 - eo(k)) * 40}px) scale(${lerp(0.85, 1, back(k))})`;
+    const earned = i < 2 ? 3 : i === 2 ? 2 : 0;
+    for (let j = 0; j < 3; j++) {
+      const sk = seg(l, 2.4 + (i * 3 + j) * 0.12, 2.65 + (i * 3 + j) * 0.12), s = $(`ts${i}_${j}`);
+      const on = j < earned;
+      s.style.color = on && sk > 0 ? "#ffc531" : "#e8dccf";
+      s.style.transform = on ? `scale(${1 + 0.6 * Math.sin(sk * Math.PI)})` : "";
+    }
+  });
+  [...$("lchips").children].forEach((c, i) => { const k = seg(l, 3.4 + i * 0.25, 3.8 + i * 0.25); c.style.opacity = k; c.style.transform = `translateY(${(1 - eo(k)) * 20}px)`; });
+  const pk = seg(l, 1.0, 1.9);
+  $("phone").style.opacity = pk;
+  $("phone").style.transform = `translateY(${(1 - eo(pk)) * 120}px) rotate(${(1 - eo(pk)) * 6 + Math.sin(t * 1.2) * 0.6}deg)`;
+  $("phone-cap").style.opacity = seg(l, 1.8, 2.3);
+}
+
+// ---------- 7. outro ----------
+function outro(t) {
+  const a = S.outro, l = t - a;
+  const k = seg(l, 0.1, 1.0);
+  $("out-toy").style.transform = `translateY(${(1 - eo(k)) * 80}px) scale(${lerp(0.8, 1, back(k))})`;
+  $("out-toy").style.opacity = seg(l, 0.1, 0.4);
+  setRobot("out-toy", t, { tilt: Math.sin(t * 2.4) * 2.5, bob: Math.abs(Math.sin(t * 2.4)) * 8 });
+  const tx = $("out-text");
+  tx.style.opacity = seg(l, 0.6, 1.2);
+  tx.style.transform = `translateX(${(1 - eo(seg(l, 0.6, 1.4))) * 60}px)`;
+  [...tx.querySelectorAll(".chip")].forEach((c, i) => { const ck = seg(l, 1.6 + i * 0.25, 2.0 + i * 0.25); c.style.opacity = ck; c.style.transform = `scale(${lerp(0.7, 1, back(ck))})`; });
+}
+
+const SCENES = { intro, noscreen, chat, song, inside, learn, outro };
+function renderAt(t) {
+  for (const name of ORDER) {
+    const al = sceneAlpha(t, name), el = $(name);
+    el.style.opacity = al;
+    el.style.display = al > 0.001 ? "block" : "none";
+    if (al > 0.001) SCENES[name](t);
+  }
+  $("fade").style.opacity = Math.max(1 - seg(t, 0, 0.5), seg(t, S.end - 0.8, S.end));
+}
+window.renderAt = renderAt;
+
+// ---------- preview player ----------
+function fit() {
+  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  $("stage").style.transform = `translate(${(innerWidth - 1920 * s) / 2}px, ${(innerHeight - 1080 * s) / 2}px) scale(${s})`;
+}
+if (new URLSearchParams(location.search).has("capture")) {
+  document.body.classList.add("capture");
+  renderAt(0);
+} else {
+  addEventListener("resize", fit); fit();
+  const audio = $("audio");
+  renderAt(0.6);
+  const loop = () => { renderAt(audio.currentTime); if (!audio.paused) requestAnimationFrame(loop); };
+  const toggle = () => { if (audio.paused) { if (audio.ended || audio.currentTime >= TL.duration - 0.1) audio.currentTime = 0; audio.play(); $("play").style.display = "none"; requestAnimationFrame(loop); } else { audio.pause(); $("play").style.display = "grid"; } };
+  $("play").addEventListener("click", toggle);
+  addEventListener("keydown", (e) => { if (e.code === "Space") { e.preventDefault(); toggle(); } });
+  audio.addEventListener("ended", () => { $("play").style.display = "grid"; renderAt(TL.duration); });
+}
+</script>
+</body>
+</html>

@@ -107,6 +107,11 @@ The web UI (`web/`) and its API (`/api/turn`, `/api/warm`, `/api/config` in `ser
 
 Open the URL it prints, tap the settings icon, and enter your access code. Provider settings such as `GROQ_LLM_MODEL` or `DEEPGRAM_TTS_MODEL` can be added the same way as environment variables. Only the cloud providers (Groq, Deepgram, Gemini) work on Vercel; the local ones (Whisper, Kokoro, Ollama) need your own machine.
 
+## Public demo and project page
+
+- **Project page:** `web/pitch/` is served at `/pitch/`: the concept video, 3D renders of the toy and a link to the demo. The video and renders are made from `pitch/` (`make_voice.py` → `make_audio.py` → `node render3d.mjs --sprites` → `node capture.mjs`; 3D views: `node render3d.mjs`), then copied into `web/pitch/`.
+- **Demo without the access code:** set `PUBLIC_DEMO=true`. Voice lessons (`/api/live-token`) then work without the code, limited to `DEMO_TOKENS_PER_IP_HOUR` (30) per visitor and `DEMO_TOKENS_PER_DAY` (800) in total. The limits are counted per server instance, so on Vercel they are best effort; the code still skips them, and `/api/turn` still requires it. Turn the demo off again by removing the variable.
+
 ## Android app (APK)
 
 `mobile/` wraps the web app in a native Android shell with [Capacitor 8](https://capacitorjs.com): the screens, curriculum and Lingo's vocals are bundled in the APK (they open instantly), and the voice sessions use the deployed API at `https://lingo-toy.vercel.app`. Native extras: app icon and launch screen, the Android back button, microphone permission, screen kept on during lessons, a vibration on each star, system bars that follow the light/dark theme.

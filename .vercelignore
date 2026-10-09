@@ -11,3 +11,6 @@ server/requirements*.txt
 **/__pycache__/
 *.wav
 *.pcm
+# Not part of the website
+/mobile/
+/pitch/
