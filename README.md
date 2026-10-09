@@ -107,6 +107,23 @@ The web UI (`web/`) and its API (`/api/turn`, `/api/warm`, `/api/config` in `ser
 
 Open the URL it prints, tap the settings icon, and enter your access code. Provider settings such as `GROQ_LLM_MODEL` or `DEEPGRAM_TTS_MODEL` can be added the same way as environment variables. Only the cloud providers (Groq, Deepgram, Gemini) work on Vercel; the local ones (Whisper, Kokoro, Ollama) need your own machine.
 
+## Android app (APK)
+
+`mobile/` wraps the web app in a native Android shell with [Capacitor 8](https://capacitorjs.com): the screens, curriculum and Lingo's vocals are bundled in the APK (they open instantly), and the voice sessions use the deployed API at `https://lingo-toy.vercel.app`. Native extras: app icon and launch screen, the Android back button, microphone permission, screen kept on during lessons, a vibration on each star, system bars that follow the light/dark theme.
+
+Requirements: Node 22+, JDK 21 (`JAVA_HOME`), Android SDK (`ANDROID_HOME`).
+
+```bash
+cd mobile
+npm install
+npm run assets
+npm run apk
+```
+
+The signed APK is written to `mobile/android/app/build/outputs/apk/release/app-release.apk`. `npm run apk` re-copies `web/` first, so web changes reach the app on the next build.
+
+Release signing uses `mobile/android/lingo-release.jks` with its passwords in `mobile/android/keystore.properties`. Both are git-ignored: **back them up**. Updates to an installed app must be signed with the same key. To change the version, edit `versionCode` / `versionName` in `mobile/android/app/build.gradle`.
+
 ## Hardware
 
 | Part | Pins (edit in `firmware/esp32/include/config.h`) |

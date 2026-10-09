@@ -101,6 +101,13 @@ const LABELS = {
   holding: "Tinglayapman… qo'yib yuboring",
 };
 
+// Inside the Android app (Capacitor) the screens are bundled, so the API lives elsewhere.
+const IS_APP = Boolean(window.Capacitor?.isNativePlatform?.());
+const API_BASE = IS_APP ? "https://lingo-toy.vercel.app" : "";
+const api = (path) => `${API_BASE}${path}`;
+// Native extras (haptics, back button, status bar) from native.js, only in the app.
+const native = window.LingoNative ?? null;
+
 let engineMode = "pipeline";
 let accessCodeRequired = false;
 
@@ -776,7 +783,7 @@ async function sendTurn({ hidden = false, ...payload }) {
   let botMsg = null;
   let botText = "";
   try {
-    const res = await fetch("/api/turn", {
+    const res = await fetch(api("/api/turn"), {
       method: "POST",
       headers: headers(),
       body: JSON.stringify({ ...payload, history: state.history }),
@@ -829,7 +836,7 @@ const tokenKey = (activity) => `${activity.kind}:${activity.id ?? ""}`;
 
 function fetchToken(activity) {
   const body = JSON.stringify({ kind: activity.kind, id: activity.id ?? null, known: progress.knownWords() });
-  return fetch("/api/live-token", { method: "POST", headers: headers(), body }).then(async (res) => {
+  return fetch(api("/api/live-token"), { method: "POST", headers: headers(), body }).then(async (res) => {
     if (res.status === 401) {
       openSettings();
       throw new Error("kirish kodini kiriting");
@@ -1120,6 +1127,7 @@ function openActivity({ kind, id = null }) {
   setYouCaption("");
   renderWordStars();
   showView("lesson");
+  keepAwake(true);
 
   if (engineMode === "live") {
     setMic(true); // hands-free: the microphone opens with the lesson
@@ -1131,6 +1139,7 @@ function openActivity({ kind, id = null }) {
 }
 
 function closeLesson() {
+  keepAwake(false);
   interrupt();
   song.stop();
   live.close();
@@ -1203,6 +1212,7 @@ function awardStar(entry) {
   if (lesson.cardWord === entry.en) els.card.dataset.starred = "true";
   renderStats(isNew);
   if (isNew) {
+    native?.haptic("medium");
     toast(`⭐ ${entry.en} = ${entry.uz}`);
     chime();
     confetti(40);
@@ -1212,6 +1222,7 @@ function awardStar(entry) {
 
 function markCorrect(entry) {
   lesson.score += 1;
+  native?.haptic("light");
   els.scoreValue.textContent = lesson.score;
   bump(els.score);
   toast(`✅ ${entry.en} = ${entry.uz}`);
@@ -1222,6 +1233,7 @@ function markCorrect(entry) {
 function finishUnit() {
   if (!lesson.unit) return;
   progress.completeUnit(lesson.unit.id);
+  native?.haptic("success");
   renderStats(true);
   toast(`🏆 ${lesson.unit.title} — tugallandi!`);
   fanfare();
@@ -1692,6 +1704,48 @@ els.resetProgress.addEventListener("click", () => {
 });
 
 // ---------------------------------------------------------------------------------------
+// App integration: keep the screen on in lessons, the Android back button, the launch screen
+
+let wakeLock = null;
+async function keepAwake(on) {
+  try {
+    if (on && !wakeLock && "wakeLock" in navigator) {
+      wakeLock = await navigator.wakeLock.request("screen");
+      wakeLock.addEventListener("release", () => { wakeLock = null; });
+    } else if (!on && wakeLock) {
+      await wakeLock.release();
+      wakeLock = null;
+    }
+  } catch { /* not allowed right now (e.g. page hidden); harmless */ }
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && !els.lesson.hidden) keepAwake(true);
+});
+
+// Back: close what's on top first (dialogs, the sing-along, the lesson), then leave the app.
+function goBack() {
+  if (els.settings.open) {
+    els.settings.close();
+    return true;
+  }
+  if (els.songDlg.open) {
+    song.stop();
+    if (els.songDlg.open) els.songDlg.close();
+    return true;
+  }
+  if (!els.log.hidden) {
+    els.log.hidden = true;
+    return true;
+  }
+  if (!els.lesson.hidden) {
+    closeLesson();
+    return true;
+  }
+  return false;
+}
+native?.onBack(goBack);
+
+// ---------------------------------------------------------------------------------------
 // Startup
 
 async function init() {
@@ -1702,7 +1756,7 @@ async function init() {
   showView("home");
   requestAnimationFrame(animateAvatar);
   try {
-    const [res, cur] = await Promise.all([fetch("/api/config"), fetch("curriculum.json")]);
+    const [res, cur] = await Promise.all([fetch(api("/api/config")), fetch("curriculum.json")]);
     const cfg = await res.json();
     curriculum = await cur.json();
     songsAvailable = new Set(cfg.songs ?? []);
@@ -1715,6 +1769,7 @@ async function init() {
       // Fetch the Gemini SDK (~400 KB) now, so opening an activity only waits for the connection.
       import(LIVE_SDK_URL).then((sdk) => { live.sdk ??= sdk; }).catch(() => {});
     }
+    native?.ready();
     renderHome();
     if (accessCodeRequired && !accessCode) openSettings();
   } catch {

@@ -3,6 +3,7 @@ import json
 import logging
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from . import audio, protocol
@@ -15,6 +16,14 @@ log = logging.getLogger("toy_server")
 
 app = FastAPI(title="Toy voice server")
 app.include_router(web_router)
+# The Android app (Capacitor) serves its screens from https://localhost and calls this API.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["https://localhost", "http://localhost", "capacitor://localhost"],
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type", "X-Access-Code"],
+    max_age=86400,
+)
 
 WEB_DIR = REPO_DIR / "web"
 

@@ -12,3 +12,8 @@ dependencies = [
     "numpy>=1.26",
     "pydantic-settings>=2.4",
 ]
+
+# The CORS middleware (for the Android app) would otherwise keep the web UI's static files in the
+# function; they don't need it, so keep serving them from the CDN.
+[tool.vercel.fastapi.static]
+cdn = true
