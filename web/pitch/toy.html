@@ -1,0 +1,499 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Lingo 3D</title>
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+  canvas { display: block; cursor: grab; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+  canvas:active { cursor: grabbing; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<script type="module">
+// Lingo "square do'ppi" robot, after the concept sheet and ROBOT_DESIGN_SPEC.md.
+// Named Three.js primitives - a design scaffold, not a GLB asset.
+// 1 unit = 100 mm; +Y up, front +Z, feet on Y=0.  ?view=live|hero|front|side|rear|top|exploded|variants&w=..&h=..
+// Copy of pitch/robot3d.html for the website. view=live (the default here) is the turntable in the
+// pitch page hero: it fills the frame, spins slowly, turns on drag and posts "lingo-toy-ready" to the parent.
+import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
+
+const q = new URLSearchParams(location.search);
+const view = q.get("view") || "live";
+const live = view === "live";
+const W = live ? innerWidth : +(q.get("w") || 1600), H = live ? innerHeight : +(q.get("h") || 1600);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: !live, powerPreference: "low-power" });
+renderer.setPixelRatio(live ? Math.min(devicePixelRatio, 2) : 1);
+renderer.setSize(W, H);
+renderer.setClearColor(0x000000, 0);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture;
+scene.environmentIntensity = 0.85;
+const key = new THREE.DirectionalLight(0xfff6ec, 2.0);
+key.position.set(-1.5, 10, 4); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+Object.assign(key.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4 });
+key.shadow.radius = 14; key.shadow.bias = -0.0004;
+scene.add(key);
+const rim = new THREE.DirectionalLight(0xdff2ff, 1.4); rim.position.set(4, 5, -6); scene.add(rim);
+const fill = new THREE.DirectionalLight(0xfff1e4, 0.8); fill.position.set(5, 2, 6); scene.add(fill);
+scene.add(new THREE.HemisphereLight(0xfffbf4, 0xd8c8b4, 0.6));
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: 0.11 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+
+// ---------- palette ----------
+const IVORY = 0xf4efe5, SAND = 0xd4b783, SCREEN = 0x0c1420;
+const PALETTES = {
+  classic: { cap: 0x16253d, accent: 0x3aaecb, motif: "#F1E7D2", emblem: 0x16253d },
+  turquoise: { cap: 0x2f9fb8, accent: 0x16253d, motif: "#F4EFE5", emblem: 0x2f9fb8 },
+  sand: { cap: 0xc4a46c, accent: 0x3aaecb, motif: "#16253D", emblem: 0xb8965d },
+  emerald: { cap: 0x175c45, accent: 0xd4b783, motif: "#F4EFE5", emblem: 0x175c45 },
+  coral: { cap: 0xe07d74, accent: 0x16253d, motif: "#FFF6EC", emblem: 0xe07d74 },
+};
+const hex = (n) => "#" + n.toString(16).padStart(6, "0");
+const vinyl = (color, o = {}) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.34, clearcoat: 0.55, clearcoatRoughness: 0.22, ...o });
+const glow = (color, o = {}) => new THREE.MeshBasicMaterial({ color, toneMapped: false, ...o });
+
+// ---------- shape helpers ----------
+const sgn = Math.sign, pw = (v, n) => Math.pow(Math.abs(v), n);
+// Superellipsoid |x/a|^n + |y/b|^n + |z/c|^n = 1 with an optional taper (wider at the bottom); seamless normals
+function superGeo(a, b, c, n, taper = 0, seg = 128) {
+  let g = new THREE.SphereGeometry(1, seg, Math.round(seg * 0.75));
+  g.deleteAttribute("uv"); g.deleteAttribute("normal");
+  g = mergeVertices(g);
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    const s = Math.pow(pw(x, n) + pw(y, n) + pw(z, n), 1 / n);
+    const k = 1 + taper * (-y / s);
+    p.setXYZ(i, (x / s) * a * k, (y / s) * b, (z / s) * c * k);
+  }
+  g.computeVertexNormals();
+  return g;
+}
+// front surface of a superellipsoid: z at (x, y), and its normal
+function frontZ(a, b, c, n, x, y, taper = 0) {
+  const k = 1 + taper * (-y / b);
+  const t = 1 - pw(x / (a * k), n) - pw(y / b, n);
+  return c * k * Math.pow(Math.max(t, 0), 1 / n);
+}
+function frontNormal(a, b, c, n, x, y, taper = 0) {
+  const z = frontZ(a, b, c, n, x, y, taper), k = 1 + taper * (-y / b);
+  return new THREE.Vector3(sgn(x) * pw(x / (a * k), n - 1) / (a * k), sgn(y) * pw(y / b, n - 1) / b, pw(z / (c * k), n - 1) / (c * k)).normalize();
+}
+function roundedRect(w, h, r) {
+  const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
+  s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
+  s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
+  s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
+  return s;
+}
+function intoRoundedRect(x, y, hw, hh, r) {
+  x = Math.max(-hw, Math.min(hw, x)); y = Math.max(-hh, Math.min(hh, y));
+  const qx = Math.abs(x) - (hw - r), qy = Math.abs(y) - (hh - r);
+  if (qx > 0 && qy > 0) { const l = Math.hypot(qx, qy); if (l > r) { x = sgn(x) * (hw - r + qx * r / l); y = sgn(y) * (hh - r + qy * r / l); } }
+  return [x, y];
+}
+function place(obj, pos, normal) {
+  obj.position.copy(pos);
+  obj.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), normal);
+  return obj;
+}
+// soft additive halo (fake bloom)
+const haloTex = (() => {
+  const cv = document.createElement("canvas"); cv.width = cv.height = 256;
+  const g = cv.getContext("2d"), gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+  gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.35, "rgba(255,255,255,.45)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+  return new THREE.CanvasTexture(cv);
+})();
+const halo = (color, size, opacity) => {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex, color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+  s.scale.set(size, size, 1); return s;
+};
+
+// ---------- knitted do'ppi textures ----------
+function stitchCanvas(cols, rows, C, bg, cellFn) {
+  const cv = document.createElement("canvas"); cv.width = cols * C; cv.height = rows * C;
+  const g = cv.getContext("2d");
+  g.fillStyle = bg; g.fillRect(0, 0, cv.width, cv.height);
+  const bump = document.createElement("canvas"); bump.width = cv.width; bump.height = cv.height;
+  const b = bump.getContext("2d"); b.fillStyle = "#303030"; b.fillRect(0, 0, bump.width, bump.height);
+  let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
+    const col = cellFn(i, j) || bg;
+    const x = i * C, y = j * C, v = 0.9 + rnd() * 0.18;
+    for (const [dx, sk] of [[0, 1], [C / 2, -1]]) { // a knit stitch: two slanted loops
+      g.save(); g.translate(x + dx + C / 4, y + C / 2); g.transform(1, 0, sk * 0.35, 1, 0, 0);
+      g.fillStyle = col; g.beginPath(); g.ellipse(0, 0, C / 4 - 0.5, C / 2 - 0.8, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = `rgba(0,0,0,${0.22 * (2 - v)})`; g.beginPath(); g.ellipse(0, C / 6, C / 5, C / 4, 0, 0, Math.PI * 2); g.fill();
+      g.restore();
+      b.save(); b.translate(x + dx + C / 4, y + C / 2); b.transform(1, 0, sk * 0.35, 1, 0, 0);
+      const bg2 = b.createRadialGradient(0, -C / 6, 0, 0, 0, C / 2); bg2.addColorStop(0, "#ffffff"); bg2.addColorStop(1, "#404040");
+      b.fillStyle = bg2; b.beginPath(); b.ellipse(0, 0, C / 4 - 0.5, C / 2 - 0.8, 0, 0, Math.PI * 2); b.fill(); b.restore();
+    }
+  }
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  const bt = new THREE.CanvasTexture(bump); bt.anisotropy = 8;
+  return [t, bt];
+}
+function bandTextures(p) {
+  // one side of the cap: sawtooth borders, a chain of diamonds with >< between (after the concept sheet)
+  const cols = 120, rows = 30, unit = 30, mid = 15;
+  const saw = (i, r) => { const k = ((i % 6) + 6) % 6, h = k <= 3 ? k : 6 - k; return h === r; };
+  const [t, b] = stitchCanvas(cols, rows, 12, hex(p.cap), (i, j) => {
+    if (j === 1 || j === rows - 2) return p.motif;
+    if ((j === 3 && saw(i, 0)) || (j === 4 && saw(i, 1)) || (j === 5 && saw(i, 2))) return p.motif;
+    if ((j === rows - 4 && saw(i, 0)) || (j === rows - 5 && saw(i, 1)) || (j === rows - 6 && saw(i, 2))) return p.motif;
+    const dx = ((i % unit) + unit) % unit - unit / 2, dy = j - mid, d = Math.abs(dx) + Math.abs(dy);
+    if (Math.abs(dy) <= 7 && (d === 7 || d === 6 || d <= 2)) return p.motif;
+    const ex = unit / 2 - Math.abs(dx);
+    if (Math.abs(dy) <= 5 && ex <= 6 && ex === Math.abs(dy)) return p.motif;
+    return null;
+  });
+  t.wrapS = THREE.RepeatWrapping; b.wrapS = THREE.RepeatWrapping;
+  return [t, b];
+}
+function crownTextures(p) {
+  const N = 96;
+  return stitchCanvas(N, N, 12, hex(p.cap), (i, j) => {
+    if (i === j || i + j === N - 1) return "#0b1424"; // diagonal seams
+    const edge = (a, c) => { for (const cc of [27, 48, 69]) { const d = Math.abs(a - cc) + Math.abs(c - 12); if (d === 4 || d === 3 || d === 0) return true; } return false; };
+    if (edge(i, j) || edge(i, N - 1 - j) || edge(j, i) || edge(j, N - 1 - i)) return p.motif;
+    return null;
+  });
+}
+
+function makeCap(p) {
+  const S = 0.8, R = 0.16, depth = 0.15, bev = 0.03;
+  const uvGen = {
+    generateTopUV(geo, v, a, b, c) { return [a, b, c].map((i) => new THREE.Vector2(v[i * 3] / (S + 2 * bev) + 0.5, v[i * 3 + 1] / (S + 2 * bev) + 0.5)); },
+    generateSideWallUV(geo, v, a, b, c, d) {
+      const pts = [a, b, c, d].map((i) => ({ u: (Math.atan2(v[i * 3 + 1], v[i * 3]) + Math.PI) / (2 * Math.PI) * 4 + 0.375, z: v[i * 3 + 2] }));
+      const max = Math.max(...pts.map((o) => o.u));
+      return pts.map((o) => new THREE.Vector2(max - o.u > 2 ? o.u + 4 : o.u, (o.z + bev) / (depth + 2 * bev)));
+    },
+  };
+  const geo = new THREE.ExtrudeGeometry(roundedRect(S, S, R), { depth, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelSegments: 8, curveSegments: 20, UVGenerator: uvGen });
+  geo.rotateX(-Math.PI / 2);
+  const [bt, bb] = bandTextures(p), [ct, cb] = crownTextures(p);
+  const fabric = (map, bump) => new THREE.MeshPhysicalMaterial({ map, bumpMap: bump, bumpScale: 2.2, roughness: 0.95, specularIntensity: 0.2, sheen: 0.5, sheenColor: new THREE.Color(0x6a7da8), sheenRoughness: 0.7 });
+  const crownMat = fabric(ct, cb);
+  const band = new THREE.Mesh(geo, [crownMat, fabric(bt, bb)]);
+  band.position.y = bev;
+  // shallow four-panel crown: a soft square dome, ridges on the diagonals
+  const half = S / 2 + bev, rc = R + bev;
+  const crown = new THREE.PlaneGeometry(2 * half, 2 * half, 96, 96);
+  crown.rotateX(-Math.PI / 2);
+  const pos = crown.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x0 = pos.getX(i), z0 = pos.getZ(i);
+    const m = Math.min(1, Math.max(Math.abs(x0), Math.abs(z0)) / half);
+    const [x, z] = intoRoundedRect(x0, z0, half, half, rc);
+    pos.setXYZ(i, x * 0.99, 0.055 * Math.pow(1 - m * m, 0.7), z * 0.99);
+  }
+  crown.computeVertexNormals();
+  const domeMat = crownMat.clone(); domeMat.side = THREE.DoubleSide;
+  const dome = new THREE.Mesh(crown, domeMat);
+  dome.position.y = bev + depth + bev - 0.004;
+  const g = new THREE.Group(); g.add(band, dome); g.name = "doppi_cap";
+  return g;
+}
+
+// ---------- the robot ----------
+const HEAD = { a: 0.5, b: 0.36, c: 0.43, n: 3.1, y: 1.27 };
+const BODY = { a: 0.33, b: 0.34, c: 0.3, n: 2.6, taper: 0.16, y: 0.56 };
+
+function makeRobot(palette = "classic", face = {}) {
+  // face: { mouth: 0..3 (open), eyes: "open" | "blink" | "happy" | "up" | "wide", ring: hex }
+  const mouthOpen = face.mouth ?? 1, eyes = face.eyes ?? "open", ringCol = face.ring ?? 0x8ff0ff;
+  const p = PALETTES[palette];
+  const shellM = vinyl(IVORY), accM = vinyl(p.accent, { roughness: 0.3 });
+  const robot = new THREE.Group();
+  const parts = {};
+  const named = (name, obj, parent = robot) => { obj.name = name; parent.add(obj); parts[name] = obj; return obj; };
+
+  // feet: ivory boots on thick turquoise soles with flat, coplanar bottoms
+  for (const s of [-1, 1]) {
+    const foot = new THREE.Group();
+    const sole = new THREE.Mesh(new THREE.ExtrudeGeometry(roundedRect(0.38, 0.5, 0.17), { depth: 0.04, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.025, bevelSegments: 6, curveSegments: 24 }), accM);
+    sole.geometry.rotateX(-Math.PI / 2); sole.position.y = 0.025;
+    const boot = new THREE.Mesh(superGeo(0.165, 0.15, 0.215, 2.5), shellM); boot.position.y = 0.19;
+    foot.add(sole, boot);
+    foot.position.set(s * 0.2, 0, 0.04);
+    named(s < 0 ? "right_foot" : "left_foot", foot);
+  }
+  // body: bell-shaped torso, collar, vest piping, tulip emblem, mitten hands
+  const body = new THREE.Group(); named("body_shell", body);
+  const torso = new THREE.Mesh(superGeo(BODY.a, BODY.b, BODY.c, BODY.n, BODY.taper), shellM); torso.position.y = BODY.y; body.add(torso);
+  const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.17, 0.06, 48), accM); collar.position.y = 0.9; body.add(collar);
+  const bodyPt = (x, y, out = 0.004) => {
+    const ly = y - BODY.y, z = frontZ(BODY.a, BODY.b, BODY.c, BODY.n, x, ly, BODY.taper);
+    const n = frontNormal(BODY.a, BODY.b, BODY.c, BODY.n, x, ly, BODY.taper);
+    return [new THREE.Vector3(x, y, z).addScaledVector(n, out), n];
+  };
+  const pipeM = vinyl(SAND, { roughness: 0.4 });
+  const pipe = (pts) => { const c = new THREE.CatmullRomCurve3(pts.map(([x, y]) => bodyPt(x, y)[0])); body.add(new THREE.Mesh(new THREE.TubeGeometry(c, 64, 0.009, 10), pipeM)); };
+  for (const s of [-1, 1]) pipe([[s * 0.12, 0.86], [s * 0.15, 0.74], [s * 0.19, 0.56], [s * 0.215, 0.42], [s * 0.225, 0.35]]);
+  pipe(Array.from({ length: 13 }, (_, i) => [-0.24 + i * 0.04, 0.35 - 0.02 * Math.cos(((i - 6) / 6) * Math.PI / 2)]));
+  // emblem: navy shield, sand edge, ivory tulip
+  const shield = (w, h) => { const s = new THREE.Shape(); s.moveTo(-w / 2, h / 2); s.quadraticCurveTo(0, h / 2 - 0.012, w / 2, h / 2); s.lineTo(w / 2, -h * 0.05); s.quadraticCurveTo(w / 2, -h * 0.38, 0, -h / 2); s.quadraticCurveTo(-w / 2, -h * 0.38, -w / 2, -h * 0.05); s.closePath(); return s; };
+  const emblem = new THREE.Group();
+  const eEdge = new THREE.Mesh(new THREE.ExtrudeGeometry(shield(0.155, 0.17), { depth: 0.01, bevelEnabled: true, bevelThickness: 0.005, bevelSize: 0.005, bevelSegments: 3 }), vinyl(SAND));
+  const eFace = new THREE.Mesh(new THREE.ExtrudeGeometry(shield(0.13, 0.145), { depth: 0.016, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 3 }), vinyl(p.emblem, { roughness: 0.55, clearcoat: 0.2 }));
+  eFace.position.z = 0.004;
+  const tulip = new THREE.Shape();
+  tulip.moveTo(0, -0.035); tulip.bezierCurveTo(-0.03, -0.03, -0.038, 0.0, -0.032, 0.03); tulip.lineTo(-0.016, 0.012); tulip.lineTo(0, 0.04); tulip.lineTo(0.016, 0.012); tulip.lineTo(0.032, 0.03); tulip.bezierCurveTo(0.038, 0.0, 0.03, -0.03, 0, -0.035);
+  const tul = new THREE.Mesh(new THREE.ExtrudeGeometry(tulip, { depth: 0.004, bevelEnabled: false }), vinyl(0xf1e7d2)); tul.position.set(0, 0.008, 0.024);
+  emblem.add(eEdge, eFace, tul);
+  { const [ep, en] = bodyPt(0, 0.68, 0.0); place(emblem, ep, en); }
+  named("chest_panel", emblem);
+  for (const s of [-1, 1]) {
+    const arm = new THREE.Group();
+    const sh = new THREE.Mesh(superGeo(0.1, 0.11, 0.1, 2.2), shellM); sh.position.set(s * 0.32, 0.76, 0);
+    const up = new THREE.Mesh(new THREE.CapsuleGeometry(0.082, 0.1, 10, 32), shellM); up.position.set(s * 0.38, 0.66, 0.02); up.rotation.z = s * 0.5;
+    const hand = new THREE.Mesh(superGeo(0.115, 0.12, 0.11, 2.3), accM); hand.position.set(s * 0.45, 0.55, 0.04); hand.rotation.z = s * 0.3;
+    arm.add(sh, up, hand);
+    named(s < 0 ? "right_arm" : "left_arm", arm, body);
+  }
+  const port = new THREE.Mesh(new RoundedBoxGeometry(0.11, 0.034, 0.03, 4, 0.016), vinyl(0x2b2f36, { roughness: 0.5 }));
+  { const z = frontZ(BODY.a, BODY.b, BODY.c, BODY.n, 0, 0.42 - BODY.y, BODY.taper); port.position.set(0, 0.42, -z + 0.006); }
+  named("charging_port", port, body);
+
+  // head: soft rounded shell, ear pods, mic inlet, curved face screen with the face on it
+  const head = new THREE.Group(); head.position.y = HEAD.y; named("head_shell", head);
+  head.add(new THREE.Mesh(superGeo(HEAD.a, HEAD.b, HEAD.c, HEAD.n), shellM));
+  const headPt = (x, y, out = 0) => { const z = frontZ(HEAD.a, HEAD.b, HEAD.c, HEAD.n, x, y); const n = frontNormal(HEAD.a, HEAD.b, HEAD.c, HEAD.n, x, y); return [new THREE.Vector3(x, y, z).addScaledVector(n, out), n]; };
+  const podProfile = [[0, 0.055], [0.12, 0.055], [0.165, 0.05], [0.19, 0.035], [0.2, 0.012], [0.2, -0.02], [0.19, -0.04], [0.17, -0.05], [0, -0.05]].map(([r, h]) => new THREE.Vector2(r, h));
+  for (const s of [-1, 1]) {
+    const pod = new THREE.Group();
+    const disc = new THREE.Mesh(new THREE.LatheGeometry(podProfile, 96), accM); disc.rotation.z = -s * Math.PI / 2; pod.add(disc);
+    const face = new THREE.Mesh(new THREE.CircleGeometry(0.125, 64), vinyl(new THREE.Color(p.accent).lerp(new THREE.Color(0xffffff), 0.18).getHex(), { roughness: 0.4 }));
+    face.rotation.y = s * Math.PI / 2; face.position.x = s * 0.0565; pod.add(face);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.011, 16, 96), glow(ringCol)); ring.rotation.y = Math.PI / 2; ring.position.x = s * 0.052; pod.add(ring);
+    const dot = new THREE.CircleGeometry(0.0075, 12), dm = glow(new THREE.Color(p.accent).multiplyScalar(0.55).getHex());
+    for (let a = -6; a <= 6; a++) for (let b = -6; b <= 6; b++) {
+      if (a * a + b * b > 34) continue;
+      const d = new THREE.Mesh(dot, dm); d.rotation.y = s * Math.PI / 2; d.position.set(s * 0.0575, a * 0.017, b * 0.017); pod.add(d);
+    }
+    pod.position.set(s * (HEAD.a + 0.02), 0, 0);
+    head.add(pod);
+  }
+  { const [mp, mn] = headPt(0, 0.305, 0.002); head.add(place(new THREE.Mesh(new THREE.CircleGeometry(0.011, 20), glow(0x2b2f36)), mp, mn)); }
+  { const [lp, ln] = headPt(0.27, -0.27, 0.002); const led = place(new THREE.Mesh(new THREE.CircleGeometry(0.009, 16), glow(0x7fe9f8)), lp, ln); led.name = "status_led"; head.add(led); parts.status_led = led; }
+  // power button on the back of the head (as on the concept sheet)
+  const power = new THREE.Group();
+  power.add(new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.008, 16, 48), vinyl(SAND)));
+  power.add(new THREE.Mesh(new THREE.CircleGeometry(0.046, 48), vinyl(0xefe8db, { roughness: 0.3 })));
+  const icon = new THREE.Mesh(new THREE.TorusGeometry(0.02, 0.0035, 8, 32, Math.PI * 1.6), glow(0x2a3a55)); icon.rotation.z = Math.PI / 2 + Math.PI * 0.2; icon.position.z = 0.002; power.add(icon);
+  const bar = new THREE.Mesh(new THREE.PlaneGeometry(0.007, 0.024), glow(0x2a3a55)); bar.position.set(0, 0.014, 0.003); power.add(bar);
+  { const z = frontZ(HEAD.a, HEAD.b, HEAD.c, HEAD.n, 0, 0.02); power.position.set(0, 0.02, -z - 0.002); power.rotation.y = Math.PI; }
+  named("power_button", power, head);
+
+  // face screen: a curved glossy panel following the head's front, the face drawn on it
+  const faceScreen = new THREE.Group(); faceScreen.name = "face_screen";
+  const SW = 0.39, SH = 0.255, SR = 0.15;
+  const sg = new THREE.PlaneGeometry(2 * SW, 2 * SH, 120, 80), sp = sg.attributes.position;
+  for (let i = 0; i < sp.count; i++) {
+    const [x, y] = intoRoundedRect(sp.getX(i), sp.getY(i), SW, SH, SR);
+    const [v] = headPt(x, y, 0.004);
+    sp.setXYZ(i, v.x, v.y, v.z);
+  }
+  sg.computeVertexNormals();
+  faceScreen.add(new THREE.Mesh(sg, new THREE.MeshPhysicalMaterial({ color: SCREEN, roughness: 0.1, clearcoat: 1, clearcoatRoughness: 0.03, metalness: 0.1 })));
+  const onFace = (obj, x, y, out) => { const [v, n] = headPt(x, y, out); return place(obj, v, n); };
+  for (const s of [-1, 1]) {
+    const ex = s * 0.165, ey = 0.035;
+    if (eyes === "blink" || eyes === "happy") {
+      // closed: a soft arc (blink = smile-shaped, happy = ^ shaped)
+      const up = eyes === "happy";
+      faceScreen.add(onFace(halo(0x3fd8f5, 0.26, 0.25), ex, ey, 0.03));
+      const arc = new THREE.Mesh(new THREE.RingGeometry(0.07, 0.092, 48, 1, up ? Math.PI * 0.12 : Math.PI * 1.12, Math.PI * 0.76), glow(0x6be8ff));
+      faceScreen.add(onFace(arc, ex, ey + (up ? -0.03 : 0.03), 0.009));
+    } else {
+      const k = eyes === "wide" ? 1.08 : 1, dy = eyes === "up" ? 0.022 : 0, dx = eyes === "up" ? 0.012 : 0;
+      faceScreen.add(onFace(halo(0x3fd8f5, 0.3, eyes === "wide" ? 0.42 : 0.3), ex, ey, 0.03));
+      faceScreen.add(onFace(new THREE.Mesh(new THREE.CircleGeometry(0.112 * k, 64), glow(0x6be8ff)), ex, ey, 0.008));
+      faceScreen.add(onFace(new THREE.Mesh(new THREE.CircleGeometry(0.095 * k, 64), glow(0x1a7fa3)), ex, ey, 0.009));
+      faceScreen.add(onFace(new THREE.Mesh(new THREE.CircleGeometry(0.083 * k, 64), glow(0x081320)), ex + dx, ey - 0.004 + dy, 0.010));
+      faceScreen.add(onFace(new THREE.Mesh(new THREE.CircleGeometry(0.03, 32), glow(0xffffff)), ex + 0.03 + dx, ey + 0.035 + dy, 0.011));
+      faceScreen.add(onFace(new THREE.Mesh(new THREE.CircleGeometry(0.014, 24), glow(0xffffff)), ex - 0.03 + dx, ey - 0.03 + dy, 0.011));
+    }
+    faceScreen.add(onFace(new THREE.Mesh(new THREE.RingGeometry(0.105, 0.122, 48, 1, Math.PI * 0.3, Math.PI * 0.4), glow(0x6be8ff)), ex, ey + 0.05 + (eyes === "up" || eyes === "wide" ? 0.015 : 0), 0.008));
+    const bl = new THREE.Mesh(new THREE.CircleGeometry(0.05, 40), glow(0xff7aa2, { transparent: true, opacity: 0.55 })); bl.scale.set(1, 0.55, 1);
+    faceScreen.add(onFace(bl, s * 0.27, -0.085, 0.008));
+  }
+  // mouth: 0 = closed smile, 1 = small open smile (default), 2-3 = talking wide
+  if (mouthOpen < 0.5) {
+    faceScreen.add(onFace(new THREE.Mesh(new THREE.RingGeometry(0.05, 0.064, 48, 1, Math.PI * 1.15, Math.PI * 0.7), glow(0xe8607f)), 0, -0.04, 0.008));
+  } else {
+    const d = 0.022 + 0.03 * mouthOpen, w = 0.056 + 0.006 * mouthOpen, my = -0.07;
+    const mouthS = new THREE.Shape(); mouthS.moveTo(-w, 0.0); mouthS.quadraticCurveTo(0, 0.01, w, 0.0); mouthS.bezierCurveTo(w * 0.95, -d * 1.3, -w * 0.95, -d * 1.3, -w, 0.0);
+    faceScreen.add(onFace(new THREE.Mesh(new THREE.ShapeGeometry(mouthS, 32), glow(mouthOpen > 1.2 ? 0xc94265 : 0xe8607f)), 0, my, 0.008));
+    const tongue = new THREE.Mesh(new THREE.CircleGeometry(1, 32, 0, Math.PI), glow(0xff9ab4));
+    tongue.scale.set(w * 0.55, d * 0.42, 1);
+    faceScreen.add(onFace(tongue, 0, my - d * 0.97, 0.009));
+  }
+  faceScreen.position.y = HEAD.y;
+  robot.add(faceScreen); parts.face_screen = faceScreen;
+
+  // cap: square do'ppi (no antenna), resting low on the head
+  const cap = makeCap(p); cap.position.y = HEAD.y + 0.235; named("doppi_cap", cap);
+
+  robot.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+  robot.userData.parts = parts;
+  return robot;
+}
+
+// Internal hardware placeholders (exploded view)
+function makeModules() {
+  const m = {};
+  const pcb = (c) => vinyl(c, { roughness: 0.5, clearcoat: 0.5 });
+  const metal = new THREE.MeshStandardMaterial({ color: 0xc9ccd2, metalness: 1, roughness: 0.3 });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x1b1b20, roughness: 0.6 });
+  const gold = new THREE.MeshStandardMaterial({ color: 0xd9a944, metalness: 1, roughness: 0.25 });
+  const grp = (name) => { const g = new THREE.Group(); g.name = name; m[name] = g; return g; };
+  const proc = grp("processor_module");
+  proc.add(new THREE.Mesh(new RoundedBoxGeometry(0.34, 0.025, 0.24, 3, 0.008), pcb(0x1f5f4a)));
+  const sh = new THREE.Mesh(new RoundedBoxGeometry(0.15, 0.03, 0.18, 3, 0.006), metal); sh.position.set(-0.06, 0.025, 0); proc.add(sh);
+  const ch = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.02, 0.06), dark); ch.position.set(0.1, 0.02, 0.04); proc.add(ch);
+  proc.position.set(0, 0.6, 0);
+  const bat = grp("battery_module");
+  bat.add(new THREE.Mesh(new RoundedBoxGeometry(0.32, 0.09, 0.22, 5, 0.03), vinyl(0x4f6fa8)));
+  bat.add(new THREE.Mesh(new RoundedBoxGeometry(0.2, 0.092, 0.14, 3, 0.02), new THREE.MeshStandardMaterial({ color: 0xe8edf5 })));
+  bat.position.set(0, 0.4, 0);
+  const con = grp("connectivity_module");
+  con.add(new THREE.Mesh(new RoundedBoxGeometry(0.18, 0.016, 0.11, 3, 0.006), pcb(0x2b3f9a)));
+  const tr = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.004, 0.02), gold); tr.position.set(0, 0.01, -0.03); con.add(tr);
+  con.position.set(0, 0.76, 0.02);
+  const ctl = grp("control_board");
+  ctl.add(new THREE.Mesh(new RoundedBoxGeometry(0.16, 0.11, 0.016, 3, 0.006), pcb(0x6a2c8f)));
+  ctl.position.set(0, HEAD.y + 0.02, -0.3);
+  const micm = grp("microphone_module");
+  micm.add(new THREE.Mesh(new RoundedBoxGeometry(0.11, 0.015, 0.09, 3, 0.005), pcb(0x2b3f9a)));
+  const can = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.018, 24), gold); can.position.y = 0.015; micm.add(can);
+  micm.position.set(0, HEAD.y + 0.27, 0.26); micm.rotation.x = -0.6;
+  const spk = grp("speaker_module");
+  const f = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.12, 0.05, 48), dark); f.rotation.z = Math.PI / 2; spk.add(f);
+  const mag = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.06, 32), metal); mag.rotation.z = Math.PI / 2; mag.position.x = 0.05; spk.add(mag);
+  const sur = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.012, 12, 48), new THREE.MeshStandardMaterial({ color: 0x4a4a55 })); sur.rotation.y = Math.PI / 2; sur.position.x = -0.026; spk.add(sur);
+  spk.position.set(-0.4, HEAD.y, 0);
+  for (const k in m) m[k].traverse((o) => { if (o.isMesh) o.castShadow = true; });
+  return m;
+}
+
+// ---------- views ----------
+const camera = new THREE.PerspectiveCamera(30, W / H, 0.1, 100);
+const look = (pos, target, fov = 30) => { camera.fov = fov; camera.position.set(...pos); camera.lookAt(...target); camera.updateProjectionMatrix(); };
+const anchors = {};
+
+if (view === "variants") {
+  ["classic", "turquoise", "sand", "emerald", "coral"].forEach((name, i) => {
+    const r = makeRobot(name); r.position.x = (i - 2) * 1.5; r.rotation.y = -0.22; scene.add(r);
+  });
+  look([0, 1.45, 6.0], [0, 0.9, 0], 30);
+  Object.assign(key.shadow.camera, { left: -8, right: 8 }); key.shadow.camera.updateProjectionMatrix();
+} else if (view === "exploded") {
+  const r = makeRobot("classic"); scene.add(r);
+  const P = r.userData.parts;
+  const ghost = (obj) => obj.traverse((o) => {
+    if (o.isMesh) { const m0 = Array.isArray(o.material) ? o.material[0] : o.material; o.material = m0.clone(); o.material.transparent = true; o.material.opacity = 0.2; o.material.depthWrite = false; o.castShadow = false; }
+    if (o.isSprite) o.visible = false;
+  });
+  P.doppi_cap.position.y += 0.5;
+  P.face_screen.position.z += 0.42;
+  P.chest_panel.position.z += 0.4;
+  P.head_shell.position.z -= 0.18; ghost(P.head_shell);
+  P.body_shell.position.z -= 0.18; ghost(P.body_shell);
+  const M = makeModules(); for (const k in M) scene.add(M[k]);
+  look([-3.6, 2.3, 5.6], [0, 1.12, 0.12], 30);
+  Object.assign(anchors, {
+    doppi_cap: [0.42, 2.12, 0.3], face_screen: [0.36, 1.3, 0.86], microphone_module: [0.05, HEAD.y + 0.28, 0.27], speaker_module: [-0.4, HEAD.y + 0.1, 0.06],
+    connectivity_module: [-0.09, 0.77, 0.06], processor_module: [0.17, 0.61, 0.1], battery_module: [-0.16, 0.4, 0.1],
+    control_board: [-0.08, HEAD.y + 0.06, -0.3], chest_panel: [0.06, 0.7, 0.72], feet: [0.36, 0.05, 0.28],
+  });
+} else if (view === "sprite") {
+  // expression sprites for the video: front view, tight framing
+  const ring = q.get("ring") ? parseInt(q.get("ring"), 16) : undefined;
+  const r = makeRobot("classic", { mouth: +(q.get("mouth") ?? 1), eyes: q.get("eyes") || "open", ring }); scene.add(r);
+  look([0.0, 1.15, 4.4], [0, 0.93, 0], 30);
+} else if (live) {
+  const robot = makeRobot("classic"); scene.add(robot);
+  const fit = () => {
+    const w = innerWidth, h = innerHeight;
+    renderer.setSize(w, h);
+    camera.aspect = w / h;
+    // keep the whole toy in frame on tall and wide stages alike
+    const dist = 4.35 * Math.max(1, 1.02 / camera.aspect);
+    look([0, 1.45, dist], [0, 0.9, 0], 30);
+  };
+  fit();
+  addEventListener("resize", fit);
+
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const AUTO = still ? 0 : 0.42;           // rad/s
+  let angle = -0.55, vel = AUTO, drag = null, visible = true, last = performance.now();
+  robot.rotation.y = angle;
+
+  const cv = renderer.domElement;
+  cv.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, t: e.timeStamp, id: e.pointerId }; cv.setPointerCapture(e.pointerId); vel = 0; });
+  cv.addEventListener("pointermove", (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x, dt = Math.max(e.timeStamp - drag.t, 1) / 1000;
+    angle += dx * 0.011;
+    vel = Math.max(-8, Math.min(8, (dx * 0.011) / dt));
+    drag.x = e.clientX; drag.t = e.timeStamp;
+  });
+  const end = () => { drag = null; };
+  cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
+
+  new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible) { last = performance.now(); requestAnimationFrame(frame); } }).observe(document.body);
+
+  let posted = false;
+  function frame(now) {
+    if (!visible) return;
+    const dt = Math.min((now - last) / 1000, 0.05); last = now;
+    if (!drag) { vel += (AUTO - vel) * Math.min(1, dt * 1.6); angle += vel * dt; }
+    robot.rotation.y = angle;
+    renderer.render(scene, camera);
+    if (!posted) { posted = true; parent.postMessage("lingo-toy-ready", "*"); }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+} else {
+  const r = makeRobot("classic"); scene.add(r);
+  const t = [0, 0.9, 0];
+  if (view === "hero") look([2.8, 1.7, 4.3], [0, 0.9, 0], 30);
+  if (view === "front") look([0, 1.05, 5.0], t, 30);
+  if (view === "side") look([-5.0, 1.05, 0], t, 30);
+  if (view === "rear") look([0, 1.05, -5.0], t, 30);
+  if (view === "top") { camera.up.set(0, 0, -1); look([0, 6.2, 0.0001], [0, 0, 0], 22); }
+}
+
+if (!live) renderer.render(scene, camera);
+const proj = {};
+for (const [k, v] of Object.entries(anchors)) { const p = new THREE.Vector3(...v).project(camera); proj[k] = [Math.round((p.x + 1) / 2 * W), Math.round((1 - p.y) / 2 * H)]; }
+window.ANCHORS = proj;
+window.READY = true;
+</script>
+</body>
+</html>

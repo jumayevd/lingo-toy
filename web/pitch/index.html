@@ -89,7 +89,13 @@
   .facts b { display: block; font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
   .facts span { font-size: 13px; color: var(--muted); }
   .stage { position: relative; background: var(--stage); border-radius: 20px; aspect-ratio: 1 / 1.02; display: grid; place-items: center; overflow: hidden; }
-  .stage img { width: 78%; height: auto; }
+  .stage img { width: 78%; height: auto; transition: opacity .25s ease; }
+  .stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity .5s ease .25s; }
+  .stage .hint { position: absolute; top: 16px; right: 18px; display: inline-flex; align-items: center; gap: 6px; font: 400 12px/1 var(--mono); color: var(--faint); opacity: 0; transition: opacity .6s ease .4s; pointer-events: none; }
+  .stage .hint svg { width: 13px; height: 13px; }
+  .stage.live img { opacity: 0; }
+  .stage.live iframe, .stage.live .hint { opacity: 1; }
+  .stage figcaption { pointer-events: none; }
   .stage figcaption { position: absolute; left: 18px; bottom: 16px; right: 18px; display: flex; justify-content: space-between; font: 400 12px/1 var(--mono); color: var(--faint); }
   @media (max-width: 860px) {
     .hero .wrap { grid-template-columns: 1fr; gap: 40px; }
@@ -248,8 +254,10 @@
           <div><b>0</b><span>sign-up needed</span></div>
         </div>
       </div>
-      <figure class="stage">
+      <figure class="stage" id="stage">
         <img src="hero.webp" alt="3D render of Lingo: an ivory robot with a glossy face screen, glowing turquoise eyes and ear pods, wearing a square navy Uzbek do'ppi" width="1000" height="1000">
+        <iframe src="toy.html" title="Interactive 3D model of Lingo. Drag to turn it." tabindex="-1"></iframe>
+        <span class="hint" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v2.6h-2.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Drag to turn</span>
         <figcaption><span>Lingo · Classic Blue</span><span>18 × 12 × 10 cm</span></figcaption>
       </figure>
     </div>
@@ -416,5 +424,10 @@
     <p>New Uzbekistan University · Entrepreneurship course, final project · Concept design, hardware not yet validated.</p>
   </div>
 </footer>
+<script>
+  addEventListener("message", function (e) {
+    if (e.origin === location.origin && e.data === "lingo-toy-ready") document.getElementById("stage").classList.add("live");
+  });
+</script>
 </body>
 </html>
