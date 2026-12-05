@@ -3,145 +3,230 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lingo — talking English companion</title>
-<meta name="description" content="Lingo is a talking AI companion in a square Uzbek do'ppi that teaches English through real conversation, explained in Uzbek. Watch the video and try the live demo.">
-<meta property="og:title" content="Lingo — learn English just by talking">
-<meta property="og:description" content="A talking AI friend that teaches English in Uzbek. Watch the 72-second video and try the live demo.">
-<meta property="og:image" content="poster.webp">
+<title>Lingo · Learn English by talking</title>
+<meta name="description" content="Lingo is a voice companion in a square Uzbek do'ppi that teaches English through conversation, explained in Uzbek. Watch the video and try the live demo.">
+<meta name="theme-color" content="#fafaf8">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Lingo · Learn English by talking">
+<meta property="og:description" content="A voice companion that teaches English, explained in Uzbek. Watch the 72-second video and try the live demo.">
+<meta property="og:image" content="https://lingo-toy.vercel.app/pitch/poster.webp">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='14' y='6' width='36' height='12' rx='3' fill='%2316253d'/%3E%3Crect x='8' y='16' width='48' height='40' rx='16' fill='%23f4efe5'/%3E%3Crect x='14' y='22' width='36' height='26' rx='9' fill='%230c1420'/%3E%3Ccircle cx='25' cy='34' r='5' fill='%235fe3f2'/%3E%3Ccircle cx='39' cy='34' r='5' fill='%235fe3f2'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
   :root {
-    --cream: #fff7ef; --peach: #ffebd8; --card: #fffdf9; --ink: #2d2118; --muted: #6b5545; --line: #f1dfcc;
-    --orange: #f26a21; --orange-soft: #ff8a3d; --accent-text: #c2470f;
-    --navy: #16253d; --navy-2: #1f3354; --turq: #37b6c8; --turq-soft: #dff4f7; --sand: #d4b783;
-    --radius: 28px;
+    color-scheme: light;
+    --bg: #fafaf8;
+    --stage: #f0efeb;
+    --surface: #ffffff;
+    --ink: #101317;
+    --ink-2: #2b3036;
+    --muted: #61666d;
+    --faint: #8b9097;
+    --line: #e3e1db;
+    --line-2: #d4d1c9;
+    --navy: #16253d;
+    --navy-ink: #0e1828;
+    --turq: #1f9fb2;
+    --green: #2f8a57;
+    --amber: #a8650a;
+    --r: 12px;
+    --sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { scroll-behavior: smooth; }
-  body { background: var(--cream); color: var(--ink); font-family: "Nunito Sans", system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 18px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
-  h1, h2, h3, .brand, .btn, .eyebrow { font-family: Nunito, "Nunito Sans", system-ui, sans-serif; }
+  *, *::before, *::after { box-sizing: border-box; }
+  * { margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+  body { background: var(--bg); color: var(--ink); font: 400 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
   img, video { display: block; max-width: 100%; }
-  a { color: inherit; }
-  .wrap { width: min(1160px, 100% - 32px); margin-inline: auto; }
-  .eyebrow { font-size: 14px; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; color: var(--accent-text); }
-  h2 { font-size: clamp(32px, 5vw, 52px); font-weight: 900; letter-spacing: -.02em; line-height: 1.08; margin-top: 10px; }
-  .lead { font-size: clamp(18px, 2.2vw, 21px); color: var(--muted); max-width: 640px; margin-top: 14px; }
-  section { padding: clamp(64px, 9vw, 112px) 0; }
+  a { color: inherit; text-decoration: none; }
+  b, strong { font-weight: 600; }
+  .wrap { width: min(1120px, 100% - 40px); margin-inline: auto; }
+  @media (max-width: 480px) { .wrap { width: calc(100% - 32px); } }
+
+  .label { font: 500 12px/1 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--faint); }
+  h1, h2, h3 { font-weight: 600; letter-spacing: -.025em; color: var(--ink); }
+  h2 { font-size: clamp(26px, 3.2vw, 36px); line-height: 1.15; margin-top: 12px; max-width: 22ch; }
+  h3 { font-size: 16px; line-height: 1.35; letter-spacing: -.01em; }
+  .sub { color: var(--muted); font-size: 17px; max-width: 58ch; margin-top: 12px; }
+  section { padding: 88px 0; border-top: 1px solid var(--line); }
+  .head { display: flex; justify-content: space-between; align-items: end; gap: 32px; flex-wrap: wrap; }
+  .head .sub { margin-top: 0; max-width: 46ch; }
+
+  /* buttons */
+  .btn { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 10px; font: 500 15px/1 var(--sans); white-space: nowrap; transition: background-color .15s, border-color .15s, color .15s; }
+  .btn svg { width: 16px; height: 16px; flex: none; }
+  .btn-dark { background: var(--ink); color: #fff; }
+  .btn-dark:hover { background: var(--ink-2); }
+  .btn-line { background: var(--surface); color: var(--ink); border: 1px solid var(--line-2); }
+  .btn-line:hover { border-color: var(--faint); }
+  .btn-sm { height: 36px; padding: 0 14px; font-size: 14px; border-radius: 8px; }
+  a:focus-visible, .btn:focus-visible { outline: 2px solid var(--turq); outline-offset: 3px; border-radius: 6px; }
 
   /* nav */
-  .nav { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--cream) 86%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
-  .nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 16px; }
-  .brand { font-weight: 900; font-size: 26px; text-decoration: none; letter-spacing: -.02em; }
-  .brand span { color: var(--orange); }
-  .nav-links { display: flex; gap: 26px; font-weight: 700; font-size: 15px; }
-  .nav-links a { text-decoration: none; color: var(--muted); }
+  .nav { position: sticky; top: 0; z-index: 20; background: rgba(250,250,248,.82); backdrop-filter: saturate(160%) blur(14px); -webkit-backdrop-filter: saturate(160%) blur(14px); border-bottom: 1px solid var(--line); }
+  .nav .wrap { display: flex; align-items: center; height: 60px; gap: 32px; }
+  .brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 600; font-size: 17px; letter-spacing: -.02em; }
+  .brand svg { width: 22px; height: 22px; }
+  .nav-links { display: flex; gap: 24px; font-size: 14px; color: var(--muted); margin-right: auto; }
   .nav-links a:hover { color: var(--ink); }
-  @media (max-width: 820px) { .nav-links { display: none; } }
-
-  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 15px 26px; border-radius: 999px; font-weight: 900; font-size: 17px; text-decoration: none; border: 0; cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; white-space: nowrap; }
-  .btn:active { transform: scale(.97); }
-  .btn-primary { background: var(--orange); color: #fff; box-shadow: 0 10px 26px rgba(242,106,33,.32); }
-  .btn-primary:hover { box-shadow: 0 14px 32px rgba(242,106,33,.4); transform: translateY(-1px); }
-  .btn-ghost { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 2px var(--line); }
-  .btn-small { padding: 10px 18px; font-size: 15px; }
-  .btn:focus-visible, a:focus-visible { outline: 3px solid var(--turq); outline-offset: 3px; }
+  @media (max-width: 760px) { .nav-links { display: none; } .nav .wrap { justify-content: space-between; } }
 
   /* hero */
-  .hero { padding-top: clamp(32px, 6vw, 72px); overflow: hidden; }
-  .hero .wrap { display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; gap: 24px; }
-  .hero h1 { font-size: clamp(64px, 11vw, 132px); font-weight: 900; line-height: .95; letter-spacing: -.04em; margin-top: 14px; }
-  .hero h1 span { color: var(--orange); }
-  .hero .tagline { font-size: clamp(22px, 3vw, 32px); font-weight: 800; line-height: 1.2; margin-top: 18px; font-family: Nunito, sans-serif; }
-  .hero .uz { color: var(--muted); font-weight: 700; margin-top: 8px; }
-  .cta { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 30px; }
-  .note { font-size: 14px; color: var(--muted); margin-top: 14px; }
-  .hero-art { position: relative; aspect-ratio: 1; }
-  .hero-art::before { content: ""; position: absolute; inset: 6%; border-radius: 50%; background: radial-gradient(circle, #ffe2c4 0%, #ffefdf 45%, transparent 70%); }
-  .hero-art img { position: relative; width: 100%; height: 100%; object-fit: contain; animation: float 5s ease-in-out infinite; }
-  @keyframes float { 50% { transform: translateY(-10px) rotate(-1deg); } }
-  @media (prefers-reduced-motion: reduce) { .hero-art img { animation: none; } html { scroll-behavior: auto; } }
-  @media (max-width: 820px) { .hero .wrap { grid-template-columns: 1fr; } .hero-art { max-width: 420px; margin: 8px auto 0; order: -1; } }
+  .hero { padding: 64px 0 72px; border-top: 0; }
+  .hero .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--surface); font: 500 12px/1 var(--mono); color: var(--ink-2); letter-spacing: .01em; }
+  .pill i { width: 6px; height: 6px; border-radius: 50%; background: var(--turq); }
+  .hero h1 { font-size: clamp(40px, 5.6vw, 64px); line-height: 1.02; letter-spacing: -.04em; margin-top: 22px; }
+  .hero .sub { font-size: 18px; margin-top: 20px; max-width: 44ch; }
+  .hero .uz { margin-top: 10px; color: var(--faint); font-size: 15px; }
+  .cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
+  .facts { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 0; margin-top: 40px; border-top: 1px solid var(--line); }
+  .facts div { padding: 16px 28px 0 0; margin-right: 28px; border-right: 1px solid var(--line); }
+  .facts div:last-child { border-right: 0; margin-right: 0; }
+  .facts b { display: block; font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
+  .facts span { font-size: 13px; color: var(--muted); }
+  .stage { position: relative; background: var(--stage); border-radius: 20px; aspect-ratio: 1 / 1.02; display: grid; place-items: center; overflow: hidden; }
+  .stage img { width: 78%; height: auto; }
+  .stage figcaption { position: absolute; left: 18px; bottom: 16px; right: 18px; display: flex; justify-content: space-between; font: 400 12px/1 var(--mono); color: var(--faint); }
+  @media (max-width: 860px) {
+    .hero .wrap { grid-template-columns: 1fr; gap: 40px; }
+    .hero { padding-top: 40px; }
+  }
+  @media (max-width: 480px) {
+    .pill .uni { display: none; }
+    .facts { grid-template-columns: 1fr 1fr 1fr; }
+    .facts div { padding-right: 12px; margin-right: 12px; }
+    .facts b { font-size: 18px; }
+  }
 
   /* video */
-  .video-sec { background: var(--navy); color: #fff; }
-  .video-sec .eyebrow { color: #ffb27a; }
-  .video-sec .lead { color: #c9d4e8; }
-  .player { margin-top: 32px; border-radius: var(--radius); overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.35); background: #000; aspect-ratio: 16 / 9; }
+  .video { background: var(--navy-ink); color: #e9edf3; border-top: 0; }
+  .video .label { color: #7d8aa0; }
+  .video h2 { color: #fff; }
+  .video .sub { color: #a9b4c5; }
+  .player { margin-top: 36px; border-radius: 14px; overflow: hidden; background: #000; aspect-ratio: 16 / 9; box-shadow: 0 0 0 1px rgba(255,255,255,.08); }
   .player video { width: 100%; height: 100%; }
-  .video-meta { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-top: 18px; color: #c9d4e8; font-size: 15px; }
-  .video-meta a { color: #fff; font-weight: 700; }
+  .video-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; margin-top: 14px; font: 400 13px/1.4 var(--mono); color: #7d8aa0; }
+  .video-meta a { color: #e9edf3; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #4a5870; }
 
-  /* cards */
-  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 36px; }
-  .grid5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin-top: 36px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; }
-  .card h3 { font-size: 21px; font-weight: 900; line-height: 1.2; margin-top: 12px; }
-  .card p { color: var(--muted); margin-top: 8px; font-size: 16px; }
-  .icon { width: 48px; height: 48px; border-radius: 14px; background: #ffe3c9; display: grid; place-items: center; font-size: 24px; }
-  .step-n { font-family: Nunito, sans-serif; font-weight: 900; font-size: 44px; line-height: 1; color: var(--orange); }
-  @media (max-width: 980px) { .grid5 { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 760px) { .grid3 { grid-template-columns: 1fr; } }
-  @media (max-width: 460px) { .grid5 { grid-template-columns: 1fr; } }
+  /* problem */
+  .cols3 { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 44px; border-top: 1px solid var(--line); }
+  .cols3 > div { padding: 24px 28px 0 0; }
+  .cols3 > div + div { padding-left: 28px; border-left: 1px solid var(--line); }
+  .cols3 .n { font: 500 12px/1 var(--mono); color: var(--faint); }
+  .cols3 h3 { margin-top: 14px; }
+  .cols3 p { margin-top: 6px; color: var(--muted); font-size: 15px; }
+  @media (max-width: 760px) {
+    .cols3 { grid-template-columns: 1fr; border-top: 0; }
+    .cols3 > div, .cols3 > div + div { padding: 20px 0; border-left: 0; border-top: 1px solid var(--line); }
+  }
 
-  /* try */
-  .try { background: var(--peach); }
-  .try-box { display: grid; grid-template-columns: 1fr 300px; gap: 40px; align-items: center; background: var(--card); border-radius: 36px; padding: clamp(28px, 5vw, 56px); box-shadow: 0 24px 60px rgba(120,60,20,.12); }
-  .try-box ol { margin: 22px 0 0 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 12px; }
-  .try-box li { counter-increment: s; display: flex; gap: 14px; align-items: flex-start; }
-  .try-box li::before { content: counter(s); flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--orange); color: #fff; font-weight: 900; display: grid; place-items: center; font-family: Nunito, sans-serif; }
-  .phone { border-radius: 40px; background: #1b1512; padding: 10px; box-shadow: 0 30px 60px rgba(80,40,10,.25); max-width: 300px; margin-inline: auto; }
-  .phone img { border-radius: 32px; width: 100%; aspect-ratio: 390 / 760; object-fit: cover; object-position: top; }
-  @media (max-width: 820px) { .try-box { grid-template-columns: 1fr; } .phone { max-width: 240px; } }
+  /* steps */
+  .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 44px; counter-reset: s; list-style: none; }
+  .steps li { counter-increment: s; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 18px 18px 20px; }
+  .steps li::before { content: "0" counter(s); font: 500 12px/1 var(--mono); color: var(--turq); }
+  .steps h3 { margin-top: 18px; }
+  .steps p { margin-top: 4px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+  @media (max-width: 960px) { .steps { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 600px) { .steps { grid-template-columns: 1fr 1fr; } }
 
-  /* toy */
-  .views { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 36px; }
-  .view { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 14px 14px 12px; text-align: center; }
-  .view img { width: 100%; aspect-ratio: 1; object-fit: contain; }
-  .view b { display: block; font-family: Nunito, sans-serif; font-weight: 900; margin-top: 6px; }
-  @media (max-width: 760px) { .views { grid-template-columns: repeat(2, 1fr); } }
-  .inside { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; margin-top: 56px; }
-  .inside img { width: 100%; max-height: 640px; object-fit: contain; }
-  .parts { display: grid; gap: 12px; margin-top: 18px; }
-  .part { display: flex; gap: 14px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--line); }
-  .part b { min-width: 150px; font-family: Nunito, sans-serif; font-weight: 900; }
-  .part span { color: var(--muted); }
-  @media (max-width: 820px) { .inside { grid-template-columns: 1fr; } .part { flex-direction: column; gap: 2px; } }
-  .palettes { margin-top: 56px; background: linear-gradient(180deg, var(--peach), var(--cream)); border-radius: 36px; padding: clamp(24px, 4vw, 44px); text-align: center; }
-  .palettes img { width: 100%; margin-top: 12px; }
-  .swatches { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px 22px; margin-top: 10px; font-weight: 700; font-size: 15px; }
-  .swatches span::before { content: ""; display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: var(--c); margin-right: 8px; vertical-align: -2px; }
-  .disclaimer { font-size: 14px; color: var(--muted); margin-top: 18px; text-align: center; }
+  /* demo */
+  .demo { display: grid; grid-template-columns: 1.15fr .85fr; gap: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+  .demo-copy { padding: 48px; }
+  .demo ol { list-style: none; counter-reset: d; margin-top: 28px; border-top: 1px solid var(--line); }
+  .demo li { counter-increment: d; display: grid; grid-template-columns: 32px 1fr; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 15px; color: var(--ink-2); }
+  .demo li::before { content: counter(d); font: 500 13px/1.6 var(--mono); color: var(--faint); }
+  .demo .note { margin-top: 18px; font-size: 13px; color: var(--faint); }
+  .demo-shot { background: var(--stage); display: grid; place-items: end center; padding: 48px 32px 0; border-left: 1px solid var(--line); }
+  .phone { width: min(260px, 100%); border-radius: 30px 30px 0 0; background: #121212; padding: 8px 8px 0; }
+  .phone img { width: 100%; border-radius: 23px 23px 0 0; aspect-ratio: 390 / 640; object-fit: cover; object-position: top; }
+  @media (max-width: 860px) {
+    .demo { grid-template-columns: 1fr; }
+    .demo-copy { padding: 32px 24px; }
+    .demo-shot { border-left: 0; border-top: 1px solid var(--line); padding-top: 32px; }
+  }
 
-  /* status */
-  .status { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 36px; }
-  .row { display: flex; gap: 14px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 18px 20px; }
-  .badge { flex: none; font-size: 13px; font-weight: 900; padding: 5px 12px; border-radius: 999px; background: #dcf3e6; color: #1e6b45; font-family: Nunito, sans-serif; }
-  .badge.next { background: #fff0d6; color: #8a4b00; }
-  .row div { font-weight: 700; }
-  .row small { display: block; color: var(--muted); font-weight: 400; font-size: 15px; }
-  @media (max-width: 760px) { .status { grid-template-columns: 1fr; } }
+  /* hardware */
+  .views { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 44px; }
+  .views figure { background: var(--stage); border-radius: var(--r); padding: 20px 20px 14px; }
+  .views img { width: 100%; aspect-ratio: 1; object-fit: contain; }
+  .views figcaption { margin-top: 10px; font: 400 12px/1 var(--mono); color: var(--faint); display: flex; justify-content: space-between; }
+  @media (max-width: 760px) { .views { grid-template-columns: 1fr 1fr; } }
 
-  /* footer */
-  footer { background: var(--navy); color: #c9d4e8; padding: 56px 0; }
-  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px; align-items: center; }
-  footer .brand { color: #fff; }
-  footer p { font-size: 15px; }
-  .final-cta { text-align: center; }
-  .final-cta .cta { justify-content: center; }
+  .inside { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; margin-top: 72px; }
+  .inside-img { background: var(--stage); border-radius: 18px; padding: 24px; }
+  .inside-img img { width: 100%; max-height: 560px; object-fit: contain; margin-inline: auto; }
+  .inside h3 { font-size: clamp(22px, 2.4vw, 26px); letter-spacing: -.02em; margin-top: 12px; }
+  .inside .sub { font-size: 15px; }
+  .spec { margin-top: 24px; border-top: 1px solid var(--line); }
+  .spec div { display: grid; grid-template-columns: 140px 1fr; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .spec dt { color: var(--muted); }
+  .spec dd { color: var(--ink); }
+  .spec code { font: 500 13px/1 var(--mono); }
+  @media (max-width: 860px) { .inside { grid-template-columns: 1fr; gap: 32px; margin-top: 48px; } }
+  @media (max-width: 420px) { .spec div { grid-template-columns: 1fr; gap: 2px; } }
+
+  .palettes { margin-top: 72px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); padding: 28px; }
+  .palettes-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px 24px; }
+  .palettes img { width: 100%; margin-top: 20px; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); }
+  .swatches span { display: inline-flex; align-items: center; gap: 7px; }
+  .swatches span::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--c); box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
+  .fine { margin-top: 16px; font-size: 13px; color: var(--faint); }
+
+  /* progress */
+  .status { margin-top: 40px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); overflow: hidden; }
+  .status-row { display: grid; grid-template-columns: 110px 1fr 1.1fr; gap: 24px; align-items: center; padding: 16px 22px; border-top: 1px solid var(--line); font-size: 15px; }
+  .status-row:first-child { border-top: 0; }
+  .status-row.th { background: var(--bg); font: 500 11px/1 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--faint); padding-block: 12px; }
+  .status-row .what { font-weight: 500; }
+  .status-row .detail { color: var(--muted); font-size: 14px; }
+  .tag { display: inline-flex; align-items: center; gap: 7px; font: 500 12px/1 var(--mono); color: var(--ink-2); }
+  .tag::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+  .tag.built::before { background: var(--turq); }
+  .tag.next::before { background: transparent; box-shadow: inset 0 0 0 1.5px var(--amber); }
+  @media (max-width: 700px) {
+    .status-row { grid-template-columns: 1fr; gap: 4px; }
+    .status-row.th { display: none; }
+  }
+
+  /* closing */
+  .closing { text-align: left; }
+  .closing .box { display: flex; justify-content: space-between; align-items: center; gap: 32px; flex-wrap: wrap; background: var(--navy); color: #fff; border-radius: 18px; padding: 44px 48px; }
+  .closing h2 { color: #fff; margin-top: 0; max-width: none; }
+  .closing p { color: #aab5c7; margin-top: 8px; }
+  .closing .btn-dark { background: #fff; color: var(--ink); }
+  .closing .btn-dark:hover { background: #e9ecf1; }
+  .closing .btn-line { background: transparent; color: #fff; border-color: rgba(255,255,255,.28); }
+  .closing .btn-line:hover { border-color: rgba(255,255,255,.6); }
+  .closing .cta { margin-top: 0; }
+  @media (max-width: 600px) { .closing .box { padding: 32px 24px; } }
+
+  footer { border-top: 1px solid var(--line); padding: 28px 0 40px; font-size: 13px; color: var(--faint); }
+  footer .wrap { display: flex; justify-content: space-between; gap: 12px 32px; flex-wrap: wrap; align-items: center; }
+  footer .brand { color: var(--ink); font-size: 15px; }
+
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
 </style>
 </head>
 <body>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 64 64"><rect x="14" y="6" width="36" height="12" rx="3" fill="#16253d"/><rect x="8" y="16" width="48" height="40" rx="16" fill="#ebe5d8"/><rect x="14" y="22" width="36" height="26" rx="9" fill="#0c1420"/><circle cx="25" cy="34" r="5" fill="#5fe3f2"/><circle cx="39" cy="34" r="5" fill="#5fe3f2"/></symbol>
+  <symbol id="arrow" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="play" viewBox="0 0 16 16"><path d="M5 3.5v9l7-4.5z" fill="currentColor"/></symbol>
+</svg>
+
 <header class="nav">
   <div class="wrap">
-    <a class="brand" href="#top">Lingo<span>.</span></a>
+    <a class="brand" href="#top"><svg><use href="#logo"/></svg>Lingo</a>
     <nav class="nav-links" aria-label="Sections">
-      <a href="#video">Video</a><a href="#how">How it works</a><a href="#toy">The toy</a><a href="#progress">Progress</a>
+      <a href="#video">Video</a><a href="#how">How it works</a><a href="#toy">Hardware</a><a href="#progress">Progress</a>
     </nav>
-    <a class="btn btn-primary btn-small" href="https://lingo-toy.vercel.app/">Try the demo</a>
+    <a class="btn btn-dark btn-sm" href="https://lingo-toy.vercel.app/">Open demo</a>
   </div>
 </header>
 
@@ -149,150 +234,186 @@
   <section class="hero">
     <div class="wrap">
       <div>
-        <p class="eyebrow">Most Innovative Idea · 2026</p>
-        <h1>Lingo<span>.</span></h1>
-        <p class="tagline">A talking AI friend that teaches English — explained in Uzbek.</p>
-        <p class="uz">Ingliz tilini gaplashib o'rganing. No apps, no scrolling — just talk.</p>
+        <span class="pill"><i></i>Most Innovative Idea 2026<span class="uni"> · New Uzbekistan University</span></span>
+        <h1>Learn English<br>by talking.</h1>
+        <p class="sub">Lingo is a voice companion in a square Uzbek do'ppi. It holds a real spoken conversation in English and explains everything in Uzbek.</p>
+        <p class="uz" lang="uz">Ingliz tilini gaplashib o'rganing.</p>
         <div class="cta">
-          <a class="btn btn-primary" href="https://lingo-toy.vercel.app/">Try Lingo now <span aria-hidden="true">→</span></a>
-          <a class="btn btn-ghost" href="#video"><span aria-hidden="true">▶</span> Watch the 72-second video</a>
+          <a class="btn btn-dark" href="https://lingo-toy.vercel.app/">Try the live demo <svg><use href="#arrow"/></svg></a>
+          <a class="btn btn-line" href="#video"><svg><use href="#play"/></svg>Watch video · 1:12</a>
         </div>
-        <p class="note">Free live demo, no sign-up. Works in Chrome on a phone or computer — allow the microphone and say “Salom!”</p>
+        <div class="facts">
+          <div><b>~1 s</b><span>voice reply</span></div>
+          <div><b>8</b><span>lesson units</span></div>
+          <div><b>0</b><span>sign-up needed</span></div>
+        </div>
       </div>
-      <div class="hero-art"><img src="hero.webp" alt="3D render of Lingo: an ivory robot with a glossy face screen, glowing turquoise eyes and ear pods, wearing a square navy Uzbek do'ppi" width="1000" height="1000"></div>
+      <figure class="stage">
+        <img src="hero.webp" alt="3D render of Lingo: an ivory robot with a glossy face screen, glowing turquoise eyes and ear pods, wearing a square navy Uzbek do'ppi" width="1000" height="1000">
+        <figcaption><span>Lingo · Classic Blue</span><span>18 × 12 × 10 cm</span></figcaption>
+      </figure>
     </div>
   </section>
 
-  <section class="video-sec" id="video">
+  <section class="video" id="video">
     <div class="wrap">
-      <p class="eyebrow">Concept video</p>
-      <h2>Meet Lingo in 72 seconds</h2>
-      <p class="lead">A real lesson: Lingo greets the learner, teaches “olma — apple”, listens, gives a star and sings. Every Lingo line is the real AI voice (Gemini Live), not an actor.</p>
+      <div class="head">
+        <div>
+          <p class="label">Concept video</p>
+          <h2>Meet Lingo in 72 seconds</h2>
+        </div>
+        <p class="sub">A real lesson: Lingo greets the learner, teaches “olma, apple”, listens, awards a star and sings. Every Lingo line is the live AI voice, not an actor.</p>
+      </div>
       <div class="player">
         <video controls playsinline preload="metadata" poster="poster.webp">
           <source src="lingo-concept.mp4" type="video/mp4">
-          Your browser can't play this video. <a href="lingo-concept.mp4">Download it (MP4)</a>.
+          Your browser can't play this video. <a href="lingo-concept.mp4">Download the MP4</a>.
         </video>
       </div>
-      <div class="video-meta"><span>1080p · with sound · Uzbek with English subtitles</span><a href="lingo-concept.mp4" download>Download MP4</a></div>
+      <div class="video-meta"><span>1080p · sound on · Uzbek with English subtitles</span><a href="lingo-concept.mp4" download>Download MP4</a></div>
     </div>
   </section>
 
   <section id="why">
     <div class="wrap">
-      <p class="eyebrow">The problem</p>
+      <p class="label">Problem</p>
       <h2>Many people can read English. Few get to speak it.</h2>
-      <div class="grid3">
-        <div class="card"><div class="icon" aria-hidden="true">🗣️</div><h3>Little speaking practice</h3><p>Apps and classes drill reading and tapping answers. Speaking out loud — the skill people need most — gets the least time.</p></div>
-        <div class="card"><div class="icon" aria-hidden="true">💸</div><h3>Tutors are costly and scarce</h3><p>One-to-one practice is expensive, and hard to find outside the big cities.</p></div>
-        <div class="card"><div class="icon" aria-hidden="true">🔤</div><h3>Help is rarely in Uzbek</h3><p>Most tools explain in English or Russian, so beginners get lost early and give up.</p></div>
+      <div class="cols3">
+        <div><p class="n">01</p><h3>Little speaking practice</h3><p>Apps and classes drill reading and tapping answers. Speaking out loud, the skill people need most, gets the least time.</p></div>
+        <div><p class="n">02</p><h3>Tutors are costly and scarce</h3><p>One-to-one practice is expensive and hard to find outside the large cities.</p></div>
+        <div><p class="n">03</p><h3>Help is rarely in Uzbek</h3><p>Most tools explain in English or Russian, so beginners get lost early and give up.</p></div>
       </div>
     </div>
   </section>
 
-  <section id="how" style="padding-top:0">
+  <section id="how">
     <div class="wrap">
-      <p class="eyebrow">How it works</p>
-      <h2>One conversation, five steps</h2>
-      <p class="lead">Lingo leads the lesson, so the learner never has to decide what to do next.</p>
-      <div class="grid5">
-        <div class="card"><div class="step-n">1</div><h3>Start</h3><p>Lingo's eyes light up: it's listening.</p></div>
-        <div class="card"><div class="step-n">2</div><h3>Speak</h3><p>Ask in Uzbek, or try it in English.</p></div>
-        <div class="card"><div class="step-n">3</div><h3>Understand</h3><p>Gemini Live hears the voice itself — tone and pronunciation, not just text.</p></div>
-        <div class="card"><div class="step-n">4</div><h3>Answer</h3><p>Lingo replies out loud, teaches the word, or sings.</p></div>
-        <div class="card"><div class="step-n">5</div><h3>Remember</h3><p>Stars, streaks and progress are saved for next time.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="try" id="try">
-    <div class="wrap">
-      <div class="try-box">
+      <div class="head">
         <div>
-          <p class="eyebrow">Live demo</p>
-          <h2>Talk to Lingo right now</h2>
-          <p class="lead">The same AI that will live inside the toy, running in your browser today.</p>
-          <ol>
-            <li><span>Open the demo and pick a lesson — start with <b>Salomlashish</b> (greetings).</span></li>
-            <li><span>Allow the microphone when the browser asks.</span></li>
-            <li><span>Just talk. Lingo explains in Uzbek, teaches English, and sings with you.</span></li>
-          </ol>
-          <div class="cta"><a class="btn btn-primary" href="https://lingo-toy.vercel.app/">Open the live demo <span aria-hidden="true">→</span></a></div>
-          <p class="note">Best in Chrome or Edge, with headphones in a quiet room. The free demo has a fair-use limit per visitor.</p>
+          <p class="label">How it works</p>
+          <h2>One conversation, five steps</h2>
         </div>
-        <div class="phone"><img src="app.webp" alt="The Lingo app home screen: greeting, the next lesson, vocabulary units and songs" width="390" height="760" loading="lazy"></div>
+        <p class="sub">Lingo leads the lesson, so the learner never has to decide what to do next.</p>
+      </div>
+      <ol class="steps">
+        <li><h3>Start</h3><p>The eyes light up when Lingo is listening.</p></li>
+        <li><h3>Speak</h3><p>Ask in Uzbek, or try it in English.</p></li>
+        <li><h3>Understand</h3><p>The model hears the voice itself, including tone and pronunciation.</p></li>
+        <li><h3>Answer</h3><p>Lingo replies out loud, teaches the word, or sings.</p></li>
+        <li><h3>Remember</h3><p>Stars, streaks and progress carry over to the next session.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="try">
+    <div class="wrap">
+      <div class="demo">
+        <div class="demo-copy">
+          <p class="label">Live demo</p>
+          <h2>Talk to Lingo in your browser</h2>
+          <p class="sub">The same conversation engine that will run inside the toy, available today on any phone or computer.</p>
+          <ol>
+            <li><span>Open the demo and pick a lesson. <b>Salomlashish</b> (greetings) is a good start.</span></li>
+            <li><span>Allow the microphone when the browser asks.</span></li>
+            <li><span>Say “Salom!” and keep talking. Lingo explains in Uzbek, teaches English and sings along.</span></li>
+          </ol>
+          <div class="cta"><a class="btn btn-dark" href="https://lingo-toy.vercel.app/">Open the live demo <svg><use href="#arrow"/></svg></a></div>
+          <p class="note">Works best in Chrome or Edge, with headphones in a quiet room. Fair-use limit per visitor.</p>
+        </div>
+        <div class="demo-shot">
+          <div class="phone"><img src="app.webp" alt="The Lingo app home screen: greeting, the next lesson, vocabulary units and songs" width="390" height="760" loading="lazy"></div>
+        </div>
       </div>
     </div>
   </section>
 
   <section id="toy">
     <div class="wrap">
-      <p class="eyebrow">The toy</p>
-      <h2>A robot in a do'ppi</h2>
-      <p class="lead">A rounded ivory body, a glossy face screen with glowing eyes, turquoise ear pods and a knitted square Uzbek do'ppi. About 18 × 12 × 10 cm.</p>
+      <div class="head">
+        <div>
+          <p class="label">Hardware</p>
+          <h2>A small robot in a do'ppi</h2>
+        </div>
+        <p class="sub">Ivory body, glossy face screen, turquoise ear pods and a knitted square cap. About 18 × 12 × 10 cm, sized for a desk or a child's hands.</p>
+      </div>
       <div class="views">
-        <figure class="view"><img src="front.webp" alt="Front view" loading="lazy"><b>Front</b></figure>
-        <figure class="view"><img src="side.webp" alt="Side view with the speaker grille in the ear pod" loading="lazy"><b>Side</b></figure>
-        <figure class="view"><img src="rear.webp" alt="Rear view with the power button and charging port" loading="lazy"><b>Rear</b></figure>
-        <figure class="view"><img src="top.webp" alt="Top view of the square do'ppi with diagonal seams and diamond embroidery" loading="lazy"><b>Top</b></figure>
+        <figure><img src="front.webp" alt="Front view" loading="lazy"><figcaption><span>Front</span><span>A</span></figcaption></figure>
+        <figure><img src="side.webp" alt="Side view with the speaker grille in the ear pod" loading="lazy"><figcaption><span>Side</span><span>B</span></figcaption></figure>
+        <figure><img src="rear.webp" alt="Rear view with the power button and charging port" loading="lazy"><figcaption><span>Rear</span><span>C</span></figcaption></figure>
+        <figure><img src="top.webp" alt="Top view of the square do'ppi with diagonal seams and diamond embroidery" loading="lazy"><figcaption><span>Top</span><span>D</span></figcaption></figure>
       </div>
 
       <div class="inside">
-        <img src="exploded.webp" alt="Exploded view: the do'ppi lifted off, the face screen and chest panel pulled forward, revealing the microphone, speaker, Wi-Fi, main board and battery" loading="lazy">
+        <div class="inside-img"><img src="exploded.webp" alt="Exploded view: the do'ppi lifted off, the face screen and chest panel pulled forward, revealing the microphone, speaker, Wi-Fi, main board and battery" loading="lazy"></div>
         <div>
-          <p class="eyebrow">What's inside</p>
-          <h2 style="font-size:clamp(28px,4vw,40px)">Off-the-shelf parts, smart cloud</h2>
-          <p class="lead">The toy only listens and speaks; the thinking happens in the cloud, so the hardware stays cheap and lessons improve without updates.</p>
-          <div class="parts">
-            <div class="part"><b>Brain + Wi-Fi</b><span>ESP32-S3 board, in the torso</span></div>
-            <div class="part"><b>Microphone</b><span>INMP441 digital mic behind the face bezel</span></div>
-            <div class="part"><b>Speaker</b><span>MAX98357A amplifier, in the right ear pod</span></div>
-            <div class="part"><b>Face screen</b><span>shows listening, thinking and speaking</span></div>
-            <div class="part"><b>Battery</b><span>low and central for stability, USB-C charging</span></div>
-            <div class="part"><b>AI</b><span>Gemini Live: voice in, voice out, in about a second</span></div>
-          </div>
+          <p class="label">Inside</p>
+          <h3>Off-the-shelf parts, intelligence in the cloud</h3>
+          <p class="sub">The toy only listens and speaks. The reasoning runs in the cloud, so the hardware stays inexpensive and lessons improve without firmware updates.</p>
+          <dl class="spec">
+            <div><dt>Controller</dt><dd><code>ESP32-S3</code> with Wi-Fi, in the torso</dd></div>
+            <div><dt>Microphone</dt><dd><code>INMP441</code> digital mic behind the face bezel</dd></div>
+            <div><dt>Speaker</dt><dd><code>MAX98357A</code> amplifier, right ear pod</dd></div>
+            <div><dt>Display</dt><dd>Face screen for listening, thinking and speaking states</dd></div>
+            <div><dt>Power</dt><dd>Low, central battery with USB-C charging</dd></div>
+            <div><dt>Voice model</dt><dd>Gemini Live, speech in and speech out in about a second</dd></div>
+          </dl>
         </div>
       </div>
 
       <div class="palettes">
-        <p class="eyebrow">Five palettes, one design</p>
+        <div class="palettes-top">
+          <p class="label">Five colourways</p>
+          <div class="swatches">
+            <span style="--c:#16253d">Classic Blue</span><span style="--c:#2f9fb8">Turquoise</span><span style="--c:#c4a46c">Sand</span><span style="--c:#175c45">Emerald</span><span style="--c:#e07d74">Coral</span>
+          </div>
+        </div>
         <img src="variants.webp" alt="Five versions of Lingo side by side: Classic Blue, Turquoise, Sand, Emerald and Coral do'ppi caps with matching accents" loading="lazy">
-        <div class="swatches">
-          <span style="--c:#16253d">Classic Blue</span><span style="--c:#2f9fb8">Turquoise</span><span style="--c:#c4a46c">Sand</span><span style="--c:#175c45">Emerald</span><span style="--c:#e07d74">Coral</span>
+      </div>
+      <p class="fine">3D concept renders. Illustrative design; hardware not yet validated.</p>
+    </div>
+  </section>
+
+  <section id="progress">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <p class="label">Progress</p>
+          <h2>The software already works</h2>
+        </div>
+        <p class="sub">Conversation, lessons and apps are running today. The physical prototype is the next milestone.</p>
+      </div>
+      <div class="status" role="table" aria-label="Project status">
+        <div class="status-row th" role="row"><span role="columnheader">Status</span><span role="columnheader">Component</span><span role="columnheader">Detail</span></div>
+        <div class="status-row" role="row"><span role="cell"><span class="tag">Live</span></span><span class="what" role="cell">Voice conversation in Uzbek and English</span><span class="detail" role="cell">Gemini Live, speech to speech</span></div>
+        <div class="status-row" role="row"><span role="cell"><span class="tag">Live</span></span><span class="what" role="cell">Web app and public demo</span><span class="detail" role="cell"><a href="https://lingo-toy.vercel.app/" style="text-decoration:underline;text-underline-offset:3px">lingo-toy.vercel.app</a></span></div>
+        <div class="status-row" role="row"><span role="cell"><span class="tag built">Built</span></span><span class="what" role="cell">Android app</span><span class="detail" role="cell">Signed APK, hands-free lessons</span></div>
+        <div class="status-row" role="row"><span role="cell"><span class="tag built">Built</span></span><span class="what" role="cell">Curriculum: 8 units with words, songs, review game and stars</span><span class="detail" role="cell">Greetings, colours, fruits, numbers, animals, family, food, days</span></div>
+        <div class="status-row" role="row"><span role="cell"><span class="tag built">Written</span></span><span class="what" role="cell">Toy firmware for ESP32-S3</span><span class="detail" role="cell">Streams voice to the server</span></div>
+        <div class="status-row" role="row"><span role="cell"><span class="tag next">Next</span></span><span class="what" role="cell">Hardware prototype and pilot</span><span class="detail" role="cell">A small batch of toys with real learners</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="closing" style="padding-top:0;border-top:0">
+    <div class="wrap">
+      <div class="box">
+        <div>
+          <h2 lang="uz">Ingliz tilini gaplashib o'rganing.</h2>
+          <p>Learn English just by talking. Free, in your browser, no sign-up.</p>
+        </div>
+        <div class="cta">
+          <a class="btn btn-dark" href="https://lingo-toy.vercel.app/">Try Lingo <svg><use href="#arrow"/></svg></a>
+          <a class="btn btn-line" href="#video">Watch the video</a>
         </div>
       </div>
-      <p class="disclaimer">3D concept renders. Illustrative design — hardware not yet validated.</p>
-    </div>
-  </section>
-
-  <section id="progress" style="padding-top:0">
-    <div class="wrap">
-      <p class="eyebrow">Progress</p>
-      <h2>Not just an idea: it already works</h2>
-      <div class="status">
-        <div class="row"><span class="badge">Live</span><div>Voice conversation in Uzbek and English<small>Gemini Live, speech to speech</small></div></div>
-        <div class="row"><span class="badge">Live</span><div>Web app with the free demo<small>this site — try it above</small></div></div>
-        <div class="row"><span class="badge">Built</span><div>Android app<small>signed APK, hands-free lessons</small></div></div>
-        <div class="row"><span class="badge">Working</span><div>8 units: words, songs, review game, stars<small>greetings, colours, fruits, numbers, animals, family, food, days</small></div></div>
-        <div class="row"><span class="badge">Written</span><div>Toy firmware for ESP32-S3<small>streams voice to the server</small></div></div>
-        <div class="row"><span class="badge next">Next</span><div>Hardware prototype and a pilot<small>a handful of toys, real learners</small></div></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="final-cta" style="padding-top:0">
-    <div class="wrap">
-      <h2>Ingliz tilini gaplashib o'rganing.</h2>
-      <p class="lead" style="margin-inline:auto">Learn English just by talking.</p>
-      <div class="cta"><a class="btn btn-primary" href="https://lingo-toy.vercel.app/">Try Lingo now <span aria-hidden="true">→</span></a><a class="btn btn-ghost" href="#video">Watch the video</a></div>
     </div>
   </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <a class="brand" href="#top">Lingo<span>.</span></a>
-    <p>New Uzbekistan University · Most Innovative Idea 2026<br>Concept design — hardware not validated. Lingo's voice: Gemini Live.</p>
+    <a class="brand" href="#top"><svg><use href="#logo"/></svg>Lingo</a>
+    <p>New Uzbekistan University · Most Innovative Idea 2026 · Concept design, hardware not yet validated.</p>
   </div>
 </footer>
 </body>
