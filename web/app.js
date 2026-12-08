@@ -1545,7 +1545,7 @@ function fanfare() {
   tone(1046.5, t + 0.42, 0.9, 0.14);
 }
 
-const CONFETTI_COLORS = ["#ff7a2f", "#f5b400", "#22c55e", "#3b82f6", "#ec4899", "#8b5cf6"];
+const CONFETTI_COLORS = ["#1f9fb2", "#6ae6ff", "#16253d", "#e0a526", "#f07895", "#2f8a57"];
 let particles = [];
 let confettiFrame = 0;
 
