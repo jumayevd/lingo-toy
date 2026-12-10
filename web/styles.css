@@ -101,7 +101,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .round-btn.ghost:hover { color: var(--text); background: var(--surface); border-color: var(--border); }
 
 /* ===== Home ===== */
-.home { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: calc(28px + var(--sab)); scrollbar-width: thin; }
+/* The scroll bar sits in the page margin, not on top of the content (it used to cut through the goal ring). */
+.home { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: calc(28px + var(--sab)); scrollbar-width: thin; margin-right: -16px; padding-right: 16px; }
 
 .hello { display: flex; align-items: center; gap: 14px; margin: 22px 0 16px; }
 .hello-lingo { width: 60px; height: 60px; flex: none; animation: float 4s ease-in-out infinite; }
@@ -114,8 +115,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .goal circle { fill: none; stroke-width: 4; }
 .goal-track { stroke: var(--border); }
 .goal-fill { stroke: var(--brand-2); stroke-linecap: round; stroke-dasharray: 113.1; stroke-dashoffset: 113.1; transition: stroke-dashoffset 0.6s ease; }
-.goal span { font-weight: 600; font-size: 0.95rem; margin-top: 6px; }
-.goal small { position: absolute; bottom: 12px; font-size: 0.6rem; color: var(--muted); font-weight: 500; }
+.goal span { font-weight: 800; font-size: 0.95rem; margin-top: -4px; }
+.goal small { position: absolute; bottom: 13px; font-size: 0.6rem; color: var(--muted); font-weight: 600; }
 
 .continue {
   display: flex;
