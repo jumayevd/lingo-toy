@@ -75,9 +75,7 @@
 
   /* hero */
   .hero { padding: 56px 0 0; text-align: center; }
-  .pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: var(--surface); font-size: 13px; font-weight: 500; color: var(--muted); }
-  .pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--teal); }
-  .hero h1 { margin-top: 22px; font-weight: 700; font-size: clamp(44px, 7.4vw, 96px); line-height: 1; letter-spacing: -.035em; }
+  .hero h1 { margin-top: 8px; font-weight: 700; font-size: clamp(44px, 7.4vw, 96px); line-height: 1; letter-spacing: -.035em; }
   .hero .sub { margin: 16px auto 0; font-size: clamp(18px, 2vw, 24px); line-height: 1.4; max-width: 34ch; }
   .cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 30px; }
 
@@ -96,9 +94,10 @@
     .word { width: 190px; } .word b { font-size: 28px; }
   }
   @media (max-width: 860px) {
-    .scene { height: auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
-    .scene .robot { position: relative; left: auto; top: auto; transform: none; width: min(100%, 440px); height: auto; aspect-ratio: 13 / 16; margin-bottom: 14px; }
-    .word { position: relative; left: auto; right: auto; top: auto; width: calc(50% - 7px); max-width: 220px; padding: 14px 16px 16px; border-top-width: 10px; }
+    .scene { height: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+    .scene .robot { grid-column: 1 / -1; justify-self: center; position: relative; left: auto; top: auto; transform: none; width: min(100%, 440px); height: auto; aspect-ratio: 13 / 16; margin-bottom: 14px; }
+    .word { position: relative; left: auto; right: auto; top: auto; width: 100%; max-width: 220px; padding: 14px 16px 16px; border-top-width: 10px; }
+    .w1, .w3 { justify-self: end; } .w2, .w4 { justify-self: start; }
     .word b { font-size: 24px; }
   }
 
@@ -215,7 +214,6 @@
 <main id="top">
   <section class="hero">
     <div class="wrap">
-      <span class="pill"><i></i>Entrepreneurship final project · New Uzbekistan University</span>
       <h1 lang="uz">Gaplash. O'rgan. Kuyla.</h1>
       <p class="sub">Talk. Learn. Sing. English with a friend who speaks Uzbek.</p>
       <div class="cta">
