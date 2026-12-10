@@ -1043,7 +1043,6 @@ function renderHome() {
   }));
 
   els.songs.replaceChildren(...curriculum.units.filter((u) => songsAvailable.has(u.id)).map((unit) => {
-    const practice = { kind: "song", id: unit.id };
     return tile({
       emoji: unit.emoji,
       title: unit.song.title,
@@ -1051,7 +1050,6 @@ function renderHome() {
       badge: progress.songPractised(unit.id) ? "✓" : null,
       done: progress.songPractised(unit.id),
       onOpen: () => singAlong(unit), // one tap: the music starts
-      link: { label: "🎤 Lingo bilan o'rganish", onClick: () => openActivity(practice), onHover: () => prefetchToken(practice) },
     });
   }));
 
