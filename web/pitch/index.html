@@ -71,6 +71,12 @@
   .brand svg { width: 28px; height: 28px; }
   .nav-links { display: flex; gap: 28px; font-size: 14px; font-weight: 500; margin-left: auto; }
   .nav-links a:hover { color: var(--blue); }
+  .lang { display: inline-flex; margin-left: 4px; padding: 3px; border-radius: 999px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+  .lang button { border: 0; background: none; font: 800 13px/1 var(--round); color: var(--muted); padding: 8px 11px; border-radius: 999px; cursor: pointer; }
+  .lang button[aria-pressed="true"] { background: var(--blue); color: #fff; }
+  .lang button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  @media (max-width: 760px) { .nav .wrap { gap: 10px; } .lang { margin-left: auto; } }
+  @media (max-width: 400px) { .nav .btn-sm { padding: 0 14px; } .lang button { padding: 8px 9px; } }
   @media (max-width: 760px) { .nav-links { display: none; } .nav .wrap { justify-content: space-between; } }
 
   /* hero */
@@ -205,9 +211,10 @@
   <div class="wrap">
     <a class="brand" href="#top"><svg aria-hidden="true"><use href="#logo"/></svg>lingo</a>
     <nav class="nav-links" aria-label="Sections">
-      <a href="#lesson">How it works</a><a href="#video">Video</a><a href="#robot">The robot</a><a href="#progress">Progress</a>
+      <a href="#lesson" data-i18n="nav1">How it works</a><a href="#video" data-i18n="nav2">Video</a><a href="#robot" data-i18n="nav3">The robot</a><a href="#progress" data-i18n="nav4">Progress</a>
     </nav>
-    <a class="btn btn-blue btn-sm" href="https://lingo-toy.vercel.app/">Try it</a>
+    <div class="lang" role="group" aria-label="Language / Til"><button type="button" data-lang="uz" lang="uz">UZ</button><button type="button" data-lang="en" lang="en">EN</button></div>
+    <a class="btn btn-blue btn-sm" href="https://lingo-toy.vercel.app/" data-i18n="try">Try it</a>
   </div>
 </header>
 
@@ -215,10 +222,10 @@
   <section class="hero">
     <div class="wrap">
       <h1 lang="uz">Gaplash. O'rgan. Kuyla.</h1>
-      <p class="sub">Talk. Learn. Sing. English with a friend who speaks Uzbek.</p>
+      <p class="sub" data-i18n="heroSub">Talk. Learn. Sing. English with a friend who speaks Uzbek.</p>
       <div class="cta">
-        <a class="btn btn-blue" href="https://lingo-toy.vercel.app/" lang="uz">Lingo bilan gaplash <svg aria-hidden="true"><use href="#arrow"/></svg></a>
-        <a class="btn btn-white" href="#video" lang="uz"><svg aria-hidden="true"><use href="#play"/></svg>Videoni ko'rish</a>
+        <a class="btn btn-blue" href="https://lingo-toy.vercel.app/"><span data-i18n="heroTalk">Talk to Lingo</span> <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        <a class="btn btn-white" href="#video"><svg aria-hidden="true"><use href="#play"/></svg><span data-i18n="heroVideo">Watch the video</span></a>
       </div>
       <div class="scene">
         <div class="robot"><img src="robot-front.webp" alt="Lingo: a white robot with blue ears, hands and feet, a black face screen with glowing cyan eyes, and a black Chust do'ppi with white qalampir patterns" width="780" height="960"></div>
@@ -230,24 +237,24 @@
     </div>
     <div class="tiles" aria-hidden="true"></div>
     <div class="wrap facts">
-      <div><b>~1 s</b><span>voice reply</span></div>
-      <div><b>8</b><span>lesson units with songs</span></div>
-      <div><b>27 cm</b><span>desk-sized robot</span></div>
-      <div><b>0</b><span>sign-up needed</span></div>
+      <div><b>~1 s</b><span data-i18n="f1">voice reply</span></div>
+      <div><b>8</b><span data-i18n="f2">lesson units with songs</span></div>
+      <div><b data-i18n="f3n">27 cm</b><span data-i18n="f3">desk-sized robot</span></div>
+      <div><b>0</b><span data-i18n="f4">sign-up needed</span></div>
     </div>
   </section>
 
   <section id="lesson">
     <div class="wrap">
       <div class="head">
-        <h2 lang="uz">Bitta dars qanday o'tadi<span class="en" lang="en">How one lesson goes</span></h2>
-        <p class="sub">Lingo leads the lesson, so the learner never has to decide what to do next. Its face shows every step.</p>
+        <h2 data-i18n="lessonH">How one lesson goes<span class="en" lang="uz">Bitta dars qanday o'tadi</span></h2>
+        <p class="sub" data-i18n="lessonSub">Lingo leads the lesson, so the learner never has to decide what to do next. Its face shows every step.</p>
       </div>
       <ol class="steps">
-        <li><img src="face-listen.webp" alt="Lingo's face while listening: big cyan eyes and moving sound bars" width="976" height="480" loading="lazy"><h3 lang="uz">1. Tinglaydi</h3><p>Lingo listens. Ask in Uzbek, or try it in English.</p></li>
-        <li><img src="face-card.webp" alt="Word card on Lingo's face: an apple, the word apple and olma, and stars" width="976" height="480" loading="lazy"><h3 lang="uz">2. Ko'rsatadi</h3><p>It shows and says the new word.</p></li>
-        <li><img src="face-song.webp" alt="Sing-along on Lingo's face with the current line highlighted" width="976" height="480" loading="lazy"><h3 lang="uz">3. Kuylaydi</h3><p>You sing the words together.</p></li>
-        <li><img src="face-star.webp" alt="Lingo's face with a gold star and the word Barakalla" width="976" height="480" loading="lazy"><h3 lang="uz">4. Barakalla!</h3><p>A gold star, kept for next time.</p></li>
+        <li><img src="face-listen.webp" alt="Lingo's face while listening: big cyan eyes and moving sound bars" width="976" height="480" loading="lazy"><h3 data-i18n="s1h">1. Listens</h3><p data-i18n="s1">Lingo listens. Ask in Uzbek, or try it in English.</p></li>
+        <li><img src="face-card.webp" alt="Word card on Lingo's face: an apple, the word apple and olma, and stars" width="976" height="480" loading="lazy"><h3 data-i18n="s2h">2. Shows</h3><p data-i18n="s2">It shows and says the new word.</p></li>
+        <li><img src="face-song.webp" alt="Sing-along on Lingo's face with the current line highlighted" width="976" height="480" loading="lazy"><h3 data-i18n="s3h">3. Sings</h3><p data-i18n="s3">You sing the words together.</p></li>
+        <li><img src="face-star.webp" alt="Lingo's face with a gold star and the word Barakalla" width="976" height="480" loading="lazy"><h3 data-i18n="s4h">4. Well done!</h3><p data-i18n="s4">A gold star, kept for next time.</p></li>
       </ol>
     </div>
   </section>
@@ -255,8 +262,8 @@
   <section id="video">
     <div class="wrap">
       <div class="head">
-        <h2>Meet Lingo in 72 seconds</h2>
-        <p class="sub">A real lesson: Lingo greets the learner, teaches “olma, apple”, listens, awards a star and sings. Every Lingo line is the live AI voice. The film shows an earlier robot design.</p>
+        <h2 data-i18n="videoH">Meet Lingo in 72 seconds</h2>
+        <p class="sub" data-i18n="videoSub">A real lesson: Lingo greets the learner, teaches “olma, apple”, listens, awards a star and sings. Every Lingo line is the live AI voice. The film shows an earlier robot design.</p>
       </div>
       <div class="player">
         <video controls playsinline preload="metadata" poster="poster.webp">
@@ -264,19 +271,19 @@
           Your browser can't play this video. <a href="lingo-concept.mp4">Download the MP4</a>.
         </video>
       </div>
-      <div class="video-meta"><span>1080p · sound on · Uzbek with English subtitles</span><a href="lingo-concept.mp4" download>Download MP4</a></div>
+      <div class="video-meta"><span data-i18n="videoMeta">1080p · sound on · Uzbek with English subtitles</span><a href="lingo-concept.mp4" download data-i18n="videoDl">Download MP4</a></div>
     </div>
   </section>
 
   <section id="why">
     <div class="wrap">
       <div class="head">
-        <h2>Many people can read English.<br>Few get to speak it.</h2>
+        <h2 data-i18n="whyH">Many people can read English.<br>Few get to speak it.</h2>
       </div>
       <div class="cards3">
-        <div><span class="n">1</span><h3>Little speaking practice</h3><p>Apps and classes drill reading and tapping answers. Speaking out loud, the skill people need most, gets the least time.</p></div>
-        <div><span class="n">2</span><h3>Tutors are costly and scarce</h3><p>One-to-one practice is expensive and hard to find outside the large cities.</p></div>
-        <div><span class="n">3</span><h3>Help is rarely in Uzbek</h3><p>Most tools explain in English or Russian, so beginners get lost early and give up.</p></div>
+        <div><span class="n">1</span><h3 data-i18n="w1h">Little speaking practice</h3><p data-i18n="w1">Apps and classes drill reading and tapping answers. Speaking out loud, the skill people need most, gets the least time.</p></div>
+        <div><span class="n">2</span><h3 data-i18n="w2h">Tutors are costly and scarce</h3><p data-i18n="w2">One-to-one practice is expensive and hard to find outside the large cities.</p></div>
+        <div><span class="n">3</span><h3 data-i18n="w3h">Help is rarely in Uzbek</h3><p data-i18n="w3">Most tools explain in English or Russian, so beginners get lost early and give up.</p></div>
       </div>
     </div>
   </section>
@@ -285,15 +292,15 @@
     <div class="wrap">
       <div class="demo">
         <div class="demo-copy">
-          <h2>Talk to Lingo in your browser</h2>
-          <p class="sub" style="margin-top:14px">The same conversation engine that will run inside the robot, available today on any phone or computer.</p>
+          <h2 data-i18n="tryH">Talk to Lingo in your browser</h2>
+          <p class="sub" style="margin-top:14px" data-i18n="trySub">The same conversation engine that will run inside the robot, available today on any phone or computer.</p>
           <ol>
-            <li><span>Open the demo and pick a lesson. <b lang="uz">Salomlashish</b> (greetings) is a good start.</span></li>
-            <li><span>Allow the microphone when the browser asks.</span></li>
-            <li><span>Say “Salom!” and keep talking. Lingo explains in Uzbek, teaches English and sings along.</span></li>
+            <li><span data-i18n="t1">Open the demo and pick a lesson. <b lang="uz">Salomlashish</b> (greetings) is a good start.</span></li>
+            <li><span data-i18n="t2">Allow the microphone when the browser asks.</span></li>
+            <li><span data-i18n="t3">Say “Salom!” and keep talking. Lingo explains in Uzbek, teaches English and sings along.</span></li>
           </ol>
-          <div class="cta"><a class="btn btn-blue" href="https://lingo-toy.vercel.app/">Open the live demo <svg aria-hidden="true"><use href="#arrow"/></svg></a></div>
-          <p class="note">Works best in Chrome or Edge, with headphones in a quiet room. Fair-use limit per visitor.</p>
+          <div class="cta"><a class="btn btn-blue" href="https://lingo-toy.vercel.app/"><span data-i18n="tryBtn">Open the live demo</span> <svg aria-hidden="true"><use href="#arrow"/></svg></a></div>
+          <p class="note" data-i18n="tryNote">Works best in Chrome or Edge, with headphones in a quiet room. Fair-use limit per visitor.</p>
         </div>
         <div class="demo-shot">
           <div class="phone"><img src="app.webp" alt="The Lingo app home screen: greeting, the next lesson, vocabulary units and songs" width="390" height="760" loading="lazy"></div>
@@ -305,49 +312,49 @@
   <section id="robot">
     <div class="wrap">
       <div class="head">
-        <h2>A robot in a Chust do'ppi</h2>
-        <p class="sub">White body, blue ears, hands and feet, and a black do'ppi with white qalampir patterns. 27 cm tall, sized for a desk.</p>
+        <h2 data-i18n="robotH">A robot in a Chust do'ppi</h2>
+        <p class="sub" data-i18n="robotSub">White body, blue ears, hands and feet, and a black do'ppi with white qalampir patterns. 27 cm tall, sized for a desk.</p>
       </div>
       <div class="views">
-        <figure><img src="robot-front.webp" alt="Front view" width="780" height="960" loading="lazy"><figcaption>Front</figcaption></figure>
-        <figure><img src="robot-3q.webp" alt="Three-quarter view" width="780" height="960" loading="lazy"><figcaption>Three-quarter</figcaption></figure>
-        <figure><img src="robot-side.webp" alt="Side view with the round blue ear pod" width="780" height="960" loading="lazy"><figcaption>Side</figcaption></figure>
-        <figure><img src="robot-top.webp" alt="Top view of the do'ppi with white qalampir inlays" width="780" height="960" loading="lazy"><figcaption>Do'ppi from above</figcaption></figure>
+        <figure><img src="robot-front.webp" alt="Front view" width="780" height="960" loading="lazy"><figcaption data-i18n="v1">Front</figcaption></figure>
+        <figure><img src="robot-3q.webp" alt="Three-quarter view" width="780" height="960" loading="lazy"><figcaption data-i18n="v2">Three-quarter</figcaption></figure>
+        <figure><img src="robot-side.webp" alt="Side view with the round blue ear pod" width="780" height="960" loading="lazy"><figcaption data-i18n="v3">Side</figcaption></figure>
+        <figure><img src="robot-top.webp" alt="Top view of the do'ppi with white qalampir inlays" width="780" height="960" loading="lazy"><figcaption data-i18n="v4">Do'ppi from above</figcaption></figure>
       </div>
 
       <div class="inside">
         <div class="inside-img"><img src="robot-exploded.webp" alt="Exploded view: the cap, the face frame and the phone lifted away from the head, with the arms, hands and feet apart" width="1000" height="1200" loading="lazy"></div>
         <div>
-          <h2>A phone is its face, ears and voice</h2>
-          <p class="sub">The robot is 3D-printed. A phone lies behind the face frame and does the listening, showing and talking, so the body stays simple and lessons improve without new hardware.</p>
+          <h2 data-i18n="inH">A phone is its face, ears and voice</h2>
+          <p class="sub" data-i18n="inSub">The robot is 3D-printed. A phone lies behind the face frame and does the listening, showing and talking, so the body stays simple and lessons improve without new hardware.</p>
           <dl class="spec">
-            <div><dt>Face</dt><dd>Phone screen behind a 122 × 60 mm window, 12 face states</dd></div>
-            <div><dt>Mic and speaker</dt><dd>The phone's own</dd></div>
-            <div><dt>Body</dt><dd>37 printed parts in white, blue and black PLA</dd></div>
-            <div><dt>Size</dt><dd>198 × 102 × 268 mm, about 560 g with the phone</dd></div>
-            <div><dt>Assembly</dt><dd>Pins and pegs, no screws; the phone lifts out</dd></div>
-            <div><dt>Voice model</dt><dd>Gemini Live, speech in and speech out in about a second</dd></div>
+            <div><dt data-i18n="d1h">Face</dt><dd data-i18n="d1">Phone screen behind a 122 × 60 mm window, 12 face states</dd></div>
+            <div><dt data-i18n="d2h">Mic and speaker</dt><dd data-i18n="d2">The phone's own</dd></div>
+            <div><dt data-i18n="d3h">Body</dt><dd data-i18n="d3">37 printed parts in white, blue and black PLA</dd></div>
+            <div><dt data-i18n="d4h">Size</dt><dd data-i18n="d4">198 × 102 × 268 mm, about 560 g with the phone</dd></div>
+            <div><dt data-i18n="d5h">Assembly</dt><dd data-i18n="d5">Pins and pegs, no screws; the phone lifts out</dd></div>
+            <div><dt data-i18n="d6h">Voice model</dt><dd data-i18n="d6">Gemini Live, speech in and speech out in about a second</dd></div>
           </dl>
         </div>
       </div>
-      <p class="fine">3D renders of robot model v8. Print files are ready; the printed prototype is not yet tested with learners.</p>
+      <p class="fine" data-i18n="fine">3D renders of robot model v8. Print files are ready; the printed prototype is not yet tested with learners.</p>
     </div>
   </section>
 
   <section id="progress">
     <div class="wrap">
       <div class="head">
-        <h2>The software already works</h2>
-        <p class="sub">Conversation, lessons and apps are running today. Printing and testing the robot is the next milestone.</p>
+        <h2 data-i18n="progH">The software already works</h2>
+        <p class="sub" data-i18n="progSub">Conversation, lessons and apps are running today. Printing and testing the robot is the next milestone.</p>
       </div>
       <div class="status" role="table" aria-label="Project status">
-        <div class="status-row th" role="row"><span role="columnheader">Status</span><span role="columnheader">Component</span><span role="columnheader">Detail</span></div>
-        <div class="status-row" role="row"><span role="cell"><span class="tag">Live</span></span><span class="what" role="cell">Voice conversation in Uzbek and English</span><span class="detail" role="cell">Gemini Live, speech to speech</span></div>
-        <div class="status-row" role="row"><span role="cell"><span class="tag">Live</span></span><span class="what" role="cell">Web app and public demo</span><span class="detail" role="cell"><a href="https://lingo-toy.vercel.app/" style="color:var(--blue);font-weight:600">lingo-toy.vercel.app</a></span></div>
-        <div class="status-row" role="row"><span role="cell"><span class="tag built">Built</span></span><span class="what" role="cell">Android app</span><span class="detail" role="cell">Signed APK, hands-free lessons</span></div>
-        <div class="status-row" role="row"><span role="cell"><span class="tag built">Built</span></span><span class="what" role="cell">Curriculum: 8 units with words, songs, review game and stars</span><span class="detail" role="cell">Greetings, colours, fruits, numbers, animals, family, food, days</span></div>
-        <div class="status-row" role="row"><span role="cell"><span class="tag design">Designed</span></span><span class="what" role="cell">Robot v8 and its 12-screen face</span><span class="detail" role="cell">37 parts, print files ready, phone as the face</span></div>
-        <div class="status-row" role="row"><span role="cell"><span class="tag next">Next</span></span><span class="what" role="cell">Printed prototype and pilot</span><span class="detail" role="cell">A small batch of robots with real learners</span></div>
+        <div class="status-row th" role="row"><span role="columnheader" data-i18n="c1">Status</span><span role="columnheader" data-i18n="c2">Component</span><span role="columnheader" data-i18n="c3">Detail</span></div>
+        <div class="status-row" role="row"><span role="cell"><span class="tag" data-i18n="tLive">Live</span></span><span class="what" role="cell" data-i18n="r1">Voice conversation in Uzbek and English</span><span class="detail" role="cell" data-i18n="r1d">Gemini Live, speech to speech</span></div>
+        <div class="status-row" role="row"><span role="cell"><span class="tag" data-i18n="tLive">Live</span></span><span class="what" role="cell" data-i18n="r2">Web app and public demo</span><span class="detail" role="cell"><a href="https://lingo-toy.vercel.app/" style="color:var(--blue);font-weight:600">lingo-toy.vercel.app</a></span></div>
+        <div class="status-row" role="row"><span role="cell"><span class="tag built" data-i18n="tBuilt">Built</span></span><span class="what" role="cell" data-i18n="r3">Android app</span><span class="detail" role="cell" data-i18n="r3d">Signed APK, hands-free lessons</span></div>
+        <div class="status-row" role="row"><span role="cell"><span class="tag built" data-i18n="tBuilt">Built</span></span><span class="what" role="cell" data-i18n="r4">Curriculum: 8 units with words, songs, review game and stars</span><span class="detail" role="cell" data-i18n="r4d">Greetings, colours, fruits, numbers, animals, family, food, days</span></div>
+        <div class="status-row" role="row"><span role="cell"><span class="tag design" data-i18n="tDesign">Designed</span></span><span class="what" role="cell" data-i18n="r5">Robot v8 and its 12-screen face</span><span class="detail" role="cell" data-i18n="r5d">37 parts, print files ready, phone as the face</span></div>
+        <div class="status-row" role="row"><span role="cell"><span class="tag next" data-i18n="tNext">Next</span></span><span class="what" role="cell" data-i18n="r6">Printed prototype and pilot</span><span class="detail" role="cell" data-i18n="r6d">A small batch of robots with real learners</span></div>
       </div>
     </div>
   </section>
@@ -357,11 +364,11 @@
       <div class="box">
         <div>
           <h2 lang="uz">Ingliz tilini gaplashib o'rganing.</h2>
-          <p>Learn English just by talking. Free, in your browser, no sign-up.</p>
+          <p data-i18n="closeP">Learn English just by talking. Free, in your browser, no sign-up.</p>
         </div>
         <div class="cta">
-          <a class="btn btn-white" href="https://lingo-toy.vercel.app/">Try Lingo <svg aria-hidden="true"><use href="#arrow"/></svg></a>
-          <a class="btn btn-ghost" href="#video">Watch the video</a>
+          <a class="btn btn-white" href="https://lingo-toy.vercel.app/"><span data-i18n="closeTry">Try Lingo</span> <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a class="btn btn-ghost" href="#video" data-i18n="heroVideo">Watch the video</a>
         </div>
       </div>
     </div>
@@ -371,8 +378,125 @@
 <footer>
   <div class="wrap">
     <a class="brand" href="#top"><svg aria-hidden="true"><use href="#logo"/></svg>lingo</a>
-    <p>New Uzbekistan University · Entrepreneurship course, final project · Concept design, hardware not yet validated.</p>
+    <p data-i18n="foot">New Uzbekistan University · Entrepreneurship course, final project · Concept design, hardware not yet validated.</p>
   </div>
 </footer>
+<script>
+/* O'zbekcha / English switch. English is written in the page; Uzbek comes from this list.
+   The choice is kept on this device; ?lang=uz or ?lang=en in the link picks one too. */
+(function () {
+  var UZ = {
+ "nav1": "Qanday ishlaydi",
+ "nav2": "Video",
+ "nav3": "Robot",
+ "nav4": "Holat",
+ "try": "Sinab ko'ring",
+ "heroSub": "O'zbekcha gapiradigan do'st bilan ingliz tilini o'rganing.",
+ "heroTalk": "Lingo bilan gaplash",
+ "heroVideo": "Videoni ko'rish",
+ "f1": "ichida ovozli javob",
+ "f2": "qo'shiqli dars bo'limi",
+ "f3n": "27 sm",
+ "f3": "stol ustiga mos robot",
+ "f4": "ro'yxatdan o'tish talab qilinmaydi",
+ "lessonH": "Bitta dars qanday o'tadi<span class=\"en\" lang=\"en\">How one lesson goes</span>",
+ "lessonSub": "Darsni Lingo boshqaradi, shuning uchun o'quvchi keyin nima qilishni o'ylab o'tirmaydi. Har bir qadam uning yuzida ko'rinadi.",
+ "s1h": "1. Tinglaydi",
+ "s1": "Lingo tinglaydi. O'zbekcha so'rang yoki inglizcha aytib ko'ring.",
+ "s2h": "2. Ko'rsatadi",
+ "s2": "Yangi so'zni ko'rsatadi va aytadi.",
+ "s3h": "3. Kuylaydi",
+ "s3": "So'zlarni birga kuylaysiz.",
+ "s4h": "4. Barakalla!",
+ "s4": "Oltin yulduz, keyingi safar uchun saqlanadi.",
+ "videoH": "Lingo bilan 72 soniyada tanishing",
+ "videoSub": "Haqiqiy dars: Lingo o'quvchi bilan salomlashadi, “olma, apple” so'zini o'rgatadi, tinglaydi, yulduz beradi va qo'shiq aytadi. Lingoning har bir gapi jonli AI ovozi. Videoda robotning oldingi dizayni ko'rsatilgan.",
+ "videoMeta": "1080p · ovozni yoqing · o'zbekcha, inglizcha subtitrlar bilan",
+ "videoDl": "MP4 yuklab olish",
+ "whyH": "Ko'pchilik ingliz tilida o'qiy oladi.<br>Gapirish imkoni esa kam.",
+ "w1h": "Gapirish mashqi kam",
+ "w1": "Ilovalar va darslar o'qish va javobni bosishni mashq qildiradi. Eng kerakli ko'nikma, ovoz chiqarib gapirish, eng kam vaqt oladi.",
+ "w2h": "Repetitorlar qimmat va kam",
+ "w2": "Yakkama-yakka mashg'ulot qimmat, katta shaharlardan tashqarida esa uni topish qiyin.",
+ "w3h": "Yordam kamdan-kam o'zbekcha",
+ "w3": "Ko'p vositalar ingliz yoki rus tilida tushuntiradi, shuning uchun boshlovchilar tez adashib, voz kechadi.",
+ "tryH": "Lingo bilan brauzerda gaplashing",
+ "trySub": "Robot ichida ishlaydigan suhbat tizimining o'zi, bugunoq istalgan telefon yoki kompyuterda.",
+ "t1": "Demoni oching va dars tanlang. <b>Salomlashish</b> darsidan boshlash yaxshi.",
+ "t2": "Brauzer so'raganda mikrofonga ruxsat bering.",
+ "t3": "“Salom!” deng va gaplashishda davom eting. Lingo o'zbekcha tushuntiradi, ingliz tilini o'rgatadi va birga qo'shiq aytadi.",
+ "tryBtn": "Jonli demoni ochish",
+ "tryNote": "Chrome yoki Edge brauzerida, tinch xonada quloqchin bilan eng yaxshi ishlaydi. Har bir foydalanuvchi uchun foydalanish cheklovi bor.",
+ "robotH": "Chust do'ppisini kiygan robot",
+ "robotSub": "Oq tana, ko'k quloqlar, qo'llar va oyoqlar, oq qalampir naqshli qora do'ppi. Bo'yi 27 sm, stol ustiga mos.",
+ "v1": "Old tomondan",
+ "v2": "Yarim yon tomondan",
+ "v3": "Yon tomondan",
+ "v4": "Do'ppi tepadan",
+ "inH": "Telefon uning yuzi, qulog'i va ovozi",
+ "inSub": "Robot 3D printerda chop etiladi. Yuz ramkasi ortidagi telefon tinglaydi, ko'rsatadi va gapiradi. Shuning uchun tana oddiy qoladi, darslar esa yangi qurilmasiz yaxshilanib boradi.",
+ "d1h": "Yuz",
+ "d1": "122 × 60 mm oyna ortidagi telefon ekrani, 12 xil yuz holati",
+ "d2h": "Mikrofon va karnay",
+ "d2": "Telefonning o'zi",
+ "d3h": "Tana",
+ "d3": "Oq, ko'k va qora PLA plastikdan 37 ta chop etilgan detal",
+ "d4h": "O'lcham",
+ "d4": "198 × 102 × 268 mm, telefon bilan taxminan 560 g",
+ "d5h": "Yig'ish",
+ "d5": "Shtift va qoziqlar, vintsiz; telefon chiqarib olinadi",
+ "d6h": "Ovoz modeli",
+ "d6": "Gemini Live: nutqni eshitadi va taxminan bir soniyada ovoz bilan javob beradi",
+ "fine": "Robot v8 modelining 3D tasvirlari. Chop etish fayllari tayyor; chop etilgan prototip hali o'quvchilar bilan sinovdan o'tmagan.",
+ "progH": "Dastur allaqachon ishlaydi",
+ "progSub": "Suhbat, darslar va ilovalar bugun ishlayapti. Keyingi bosqich robotni chop etish va sinash.",
+ "c1": "Holat",
+ "c2": "Qism",
+ "c3": "Tafsilot",
+ "tLive": "Ishlaydi",
+ "tBuilt": "Tayyor",
+ "tDesign": "Loyihalangan",
+ "tNext": "Keyingi",
+ "r1": "O'zbek va ingliz tillarida ovozli suhbat",
+ "r1d": "Gemini Live, nutqdan nutqqa",
+ "r2": "Veb-ilova va ochiq demo",
+ "r3": "Android ilova",
+ "r3d": "Imzolangan APK, qo'l tegizmasdan darslar",
+ "r4": "O'quv dasturi: so'zlar, qo'shiqlar, takrorlash o'yini va yulduzlar bilan 8 bo'lim",
+ "r4d": "Salomlashish, ranglar, mevalar, sonlar, hayvonlar, oila, ovqat, hafta kunlari",
+ "r5": "Robot v8 va uning 12 ekranli yuzi",
+ "r5d": "37 detal, chop etish fayllari tayyor, yuz vazifasida telefon",
+ "r6": "Chop etilgan prototip va pilot",
+ "r6d": "Haqiqiy o'quvchilar bilan kichik partiya robotlar",
+ "closeP": "Bepul, brauzeringizda, ro'yxatdan o'tmasdan.",
+ "closeTry": "Lingoni sinab ko'ring",
+ "foot": "Yangi O'zbekiston universiteti · Tadbirkorlik kursi, yakuniy loyiha · Konsept dizayn, qurilma hali sinovdan o'tmagan."
+};
+  var els = document.querySelectorAll("[data-i18n]");
+  var EN = {};
+  els.forEach(function (el) { if (!(el.dataset.i18n in EN)) EN[el.dataset.i18n] = el.innerHTML; });
+  var buttons = document.querySelectorAll(".lang button");
+  function apply(lang) {
+    var t = lang === "uz" ? UZ : EN;
+    els.forEach(function (el) { el.innerHTML = t[el.dataset.i18n]; });
+    document.documentElement.lang = lang;
+    buttons.forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.lang === lang)); });
+  }
+  function pick() {
+    var q = new URLSearchParams(location.search).get("lang");
+    if (q === "uz" || q === "en") return q;
+    try { var saved = localStorage.getItem("lingo-lang"); if (saved === "uz" || saved === "en") return saved; } catch (e) {}
+    var langs = navigator.languages || [navigator.language || ""];
+    return langs.some(function (l) { return /^(uz|ru)\b/i.test(l); }) ? "uz" : "en";
+  }
+  buttons.forEach(function (b) {
+    b.addEventListener("click", function () {
+      try { localStorage.setItem("lingo-lang", b.dataset.lang); } catch (e) {}
+      apply(b.dataset.lang);
+    });
+  });
+  apply(pick());
+})();
+</script>
 </body>
 </html>
